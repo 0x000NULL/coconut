@@ -1,0 +1,24 @@
+# Pitfall II, for the listening pass (60 s): the DPC's three-voice theme. GAME RESET, then run
+# right, jumping every 2 s (the frog, the river, the bats: deaths and the healing-cross restart
+# change the tune), and back left for the last 20 s.
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["RIGHT"]
+frames = 2400
+
+[[step]]
+at = 2600
+buttons = ["LEFT"]
+frames = 1000
+
+[[step]]
+at = 260
+buttons = ["FIRE"]
+frames = 4
+every = 120
+until = 3600

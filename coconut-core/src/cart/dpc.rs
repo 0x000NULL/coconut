@@ -30,9 +30,10 @@
 use serde::{Deserialize, Serialize};
 
 /// The RC oscillator that clocks the music fetchers in Pitfall II. The patent gives 15-80 kHz
-/// (42 kHz preferred) and the part varies cart to cart; this value is the one that puts Pitfall
-/// II's own note table in tune (COMPAT "DPC").
-pub const OSC_HZ: u64 = 20_000;
+/// (42 kHz preferred) and the part varies cart to cart. The music's note periods (Top + 1)
+/// fit equal temperament at A440 to 5.6 cents RMS for this clock, the in-tune value nearest the
+/// ~20 kHz an AtariAge hardware thread reports (COMPAT "DPC").
+pub const OSC_HZ: u64 = 19_921;
 /// The NTSC CPU clock the oscillator is measured against (3.579545 MHz / 3).
 const CPU_HZ: u64 = 1_193_182;
 

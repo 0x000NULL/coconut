@@ -1,0 +1,17 @@
+# Pitfall II: GAME RESET at 120, then run right from frame 200 to 800, jumping every 2 s.
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["RIGHT"]
+frames = 600
+
+[[step]]
+at = 260
+buttons = ["FIRE"]
+frames = 4
+every = 120
+until = 800

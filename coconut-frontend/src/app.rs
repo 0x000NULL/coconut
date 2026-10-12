@@ -98,6 +98,8 @@ pub struct Session {
     pub resume_prompt: Option<Vec<u32>>,
     /// The difficulty buttons held last frame: a press (not a hold) flips a switch.
     diff_held: u16,
+    /// Paddle mode has been announced (a toast, once a session).
+    paddle_told: bool,
 }
 
 impl Session {
@@ -151,6 +153,7 @@ impl Session {
             run_ahead: 0,
             resume_prompt: None,
             diff_held: 0,
+            paddle_told: false,
         })
     }
 
@@ -459,6 +462,8 @@ pub struct RunOptions {
 }
 
 pub struct App {
+    /// The first pad's sticks (basket-app's `Gamepads::axes`: LX, LY, RX, RY), for the paddle.
+    pub pad_axes: [i16; 4],
     pub screen: Screen,
     pub session: Option<Session>,
     pub keymap: KeyMap,
@@ -528,6 +533,7 @@ impl App {
         let cache = if settings_path.is_some() { Self::cache_dir() } else { None };
         let library = Library::new(folders, cache, std::sync::Arc::new(crate::glue::VcsPlatform));
         let mut app = App {
+            pad_axes: [0; 4],
             screen: Screen::Library,
             session: None,
             keymap,
@@ -1077,10 +1083,15 @@ impl App {
         if let Some(said) = s.set_buttons(if playing { input.game_mask } else { 0 }) {
             s.show_toast(said);
         }
+        s.console.set_axis(if playing { self.pad_axes[0] } else { 0 });
         if rewinding {
             s.rewind_step();
         } else if !s.paused || self.step {
             s.step();
+            if s.console.paddles() && !s.paddle_told {
+                s.paddle_told = true;
+                s.show_toast("Paddle: left / right turn it, fire is its button");
+            }
             if self.opts.exit_after.is_some_and(|n| s.frames >= n) {
                 self.quit = true;
             }

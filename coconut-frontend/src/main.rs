@@ -122,7 +122,7 @@ fn bench(cli: &Cli) -> Result<()> {
     let mut last = t0;
     for f in 1..=frames {
         // coconut-test's frame numbering: frame f's input comes from script frame f - 1.
-        coconut_test::apply_input(&mut console.atari, script.buttons(f - 1)?);
+        script.apply(&mut console.atari, f - 1)?;
         console.atari.run_frame();
         console.refresh();
         console.drain_audio(&mut sound);
@@ -178,6 +178,7 @@ fn run(cli: &Cli) -> Result<()> {
 
     while video.is_open() && !app.quit {
         let polls = pads.poll_ports(&[&app.padmap]);
+        app.pad_axes = pads.axes(0);
         let input = video.gather_input(&app.keymap, &polls, Instant::now());
         app.update(&input, &video)?;
         if app.quit {

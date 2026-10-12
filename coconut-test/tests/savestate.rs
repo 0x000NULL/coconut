@@ -1,7 +1,7 @@
 //! Save states round-trip: a machine saved at frame N and loaded (into a fresh power-on of the
 //! same cartridge) plays on frame-for-frame like the original under the same input, picture and sound. Run on
 //! hello.a26 always, and on every bankswitching scheme the exit titles use when COCONUT_ROMS is
-//! set (Pitfall! with its run script, Solaris on F6).
+//! set (Pitfall! with its run script, Solaris on F6, Pitfall II on DPC with its music playing).
 
 use coconut_core::Atari;
 use coconut_test::InputScript;
@@ -11,7 +11,7 @@ use coconut_test::InputScript;
 fn play(a: &mut Atari, script: &InputScript, start: u32, frames: u32) -> Vec<(u64, Vec<[i16; 2]>)> {
     (start..start + frames)
         .map(|f| {
-            coconut_test::apply_input(a, script.buttons(f).unwrap());
+            script.apply(a, f).unwrap();
             a.run_frame();
             let mut sound = Vec::new();
             a.drain_audio(&mut sound);
@@ -70,10 +70,12 @@ fn exit_titles_round_trip() {
     let root = coconut_test::repo_root();
     let run = InputScript::load(&root.join("tests/inputs/pitfall-run.toml")).unwrap();
     let reset = InputScript::load(&root.join("tests/inputs/reset-at-120.toml")).unwrap();
+    let run2 = InputScript::load(&root.join("tests/inputs/pitfall2-run.toml")).unwrap();
     for (file, script, at) in [
         ("Pitfall! - Pitfall Harry's Jungle Adventure (USA).a26", &run, 250),
         ("Solaris (USA).a26", &reset, 150),
         ("Kaboom! (USA).a26", &reset, 150),
+        ("Pitfall II - Lost Caverns (USA).a26", &run2, 400),
     ] {
         let image = coconut_test::load_rom(&roms.join(file)).unwrap();
         round_trip(file, &image, script, at, 150);

@@ -118,7 +118,9 @@ pub fn write_png(a: &Atari, path: &Path) -> anyhow::Result<()> {
 /// An input script: buttons held from frame `at` (0-based, the frame they are held during) for
 /// `frames` frames. With `every = N` the step repeats every N frames until frame `until`
 /// (exclusive). Names: UP DOWN LEFT RIGHT FIRE (left joystick), P2_UP ... P2_FIRE (right),
-/// RESET and SELECT (the console switches, held).
+/// RESET and SELECT (the console switches, held), PADDLE_FIRE (paddle 0's button: the left port's
+/// RIGHT line). A step's `paddle` (0 = fully clockwise .. `coconut_core::PADDLE_MAX`) plugs in
+/// paddle 0 at that knob position while it is held; the last such step stays in force.
 ///
 /// ```toml
 /// [[step]]
@@ -143,6 +145,8 @@ pub struct Step {
     pub every: Option<u32>,
     /// ... up to this frame (exclusive; required with `every`).
     pub until: Option<u32>,
+    /// Paddle 0's knob while the step is held.
+    pub paddle: Option<u16>,
 }
 
 impl Step {
@@ -200,6 +204,7 @@ pub fn button_bit(name: &str) -> Option<u32> {
         "LEFT" => joy::LEFT,
         "RIGHT" => joy::RIGHT,
         "FIRE" => joy::FIRE,
+        "PADDLE_FIRE" if port == 0 => joy::RIGHT,
         "RESET" if port == 0 => return Some(RESET),
         "SELECT" if port == 0 => return Some(SELECT),
         _ => return None,
@@ -225,6 +230,19 @@ impl InputScript {
         }
         Ok(held)
     }
+
+    /// Paddle 0's knob at `frame`: the position of the last step with a `paddle` that has begun
+    /// (held or since let go), or `None` (no paddle plugged in) before any.
+    pub fn paddle(&self, frame: u32) -> Option<u16> {
+        self.step.iter().filter(|s| s.paddle.is_some() && s.at <= frame).max_by_key(|s| s.at).and_then(|s| s.paddle)
+    }
+
+    /// Applies frame `frame`'s inputs: the buttons and switches, and the paddle.
+    pub fn apply(&self, a: &mut Atari, frame: u32) -> anyhow::Result<()> {
+        apply_input(a, self.buttons(frame)?);
+        a.set_paddle(0, self.paddle(frame));
+        Ok(())
+    }
 }
 
 /// Applies an input mask to the machine (joysticks and the two momentary switches; the other
@@ -239,7 +257,7 @@ pub fn apply_input(a: &mut Atari, mask: u32) {
 /// (frame numbers start at 1).
 pub fn run_with_input(a: &mut Atari, script: &InputScript, frames: u32, mut each: impl FnMut(u32, &mut Atari)) -> anyhow::Result<()> {
     for f in 0..frames {
-        apply_input(a, script.buttons(f)?);
+        script.apply(a, f)?;
         a.run_frame();
         each(f + 1, a);
     }

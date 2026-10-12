@@ -24,6 +24,13 @@ pub const CPU_HZ_NTSC: f64 = 3_579_545.0 / 3.0;
 pub const CPU_HZ_PAL: f64 = 3_546_894.0 / 3.0;
 
 /// Joystick bits for [`Atari::set_joystick`].
+/// A paddle's full turn ([`Atari::set_paddle`]).
+pub const PADDLE_MAX: u16 = 1000;
+/// Lines a paddle's capacitor takes to charge at its two ends: the pot's range in the time the
+/// games count (COMPAT "Paddles").
+pub const PADDLE_MIN_LINES: u16 = 40;
+pub const PADDLE_RANGE_LINES: u16 = 140;
+
 pub mod joy {
     pub const UP: u8 = 0x01;
     pub const DOWN: u8 = 0x02;
@@ -140,6 +147,17 @@ impl Atari {
         self.bus.riot.set_pa_in(pa);
         self.bus.tia.fire[port & 1] = bits & joy::FIRE != 0;
         self.bus.tia.update_inputs();
+    }
+
+    /// Sets paddle `n` (0-3: 0 and 1 on the left port, 2 and 3 on the right) to `pos`, from
+    /// 0 (turned fully clockwise: the least resistance, the soonest charge) to [`PADDLE_MAX`];
+    /// `None` unplugs it (its INPT never charges). A paddle's button is its port's joystick
+    /// line: paddle 0 RIGHT, paddle 1 LEFT (SWCHA D7 / D6), set with [`Atari::set_joystick`].
+    pub fn set_paddle(&mut self, n: usize, pos: Option<u16>) {
+        self.bus.tia.pot[n & 3] = match pos {
+            Some(p) => PADDLE_MIN_LINES + (p.min(PADDLE_MAX) as u32 * PADDLE_RANGE_LINES as u32 / PADDLE_MAX as u32) as u16,
+            None => tia::NO_POT,
+        };
     }
 
     /// Sets the console switches (SWCHB).

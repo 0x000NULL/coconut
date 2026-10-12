@@ -86,14 +86,15 @@ pub fn dump_io(c: &Console) {
     println!("--- frame {} (cycle {}) ---", a.frame_count(), a.bus.cycles);
     println!("pc {:04X} a {:02X} x {:02X} y {:02X} s {:02X} p {:02X}", r.pc, r.a, r.x, r.y, r.s, r.p);
     println!(
-        "line {} clock {} | lines last frame {} | {} bank {:05X} | SWCHA {:02X} SWCHB {:02X}",
+        "line {} clock {} | lines last frame {} | {} bank {} | SWCHA {:02X} SWCHB {:02X} | pots {:?}",
         a.bus.tia.line,
         a.bus.tia.hpos,
         a.frame_size().1,
         a.bus.cart.scheme.name(),
         a.bus.cart.bank(),
         a.bus.riot.port_a(),
-        a.bus.riot.pb_in
+        a.bus.riot.pb_in,
+        a.bus.tia.pot
     );
 }
 

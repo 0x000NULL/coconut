@@ -28,7 +28,7 @@ pub const PIC_H: usize = 192;
 /// version field of its own, so the frontend's slot header carries this number: raise it
 /// whenever coconut-core's state layout changes, so older slots are listed as an older version,
 /// not loaded.
-pub const STATE_VERSION: u32 = 2;
+pub const STATE_VERSION: u32 = 3;
 
 /// Coconut's slot files: `CCNT`, [`STATE_VERSION`], a 256x192 BGR555 picture.
 pub const VCS_SLOTS: SlotFormat =
@@ -87,7 +87,21 @@ pub struct Console {
     frame: Vec<u32>,
     frame_h: usize,
     rgba: Vec<u8>,
+    /// Paddle mode (the game polls the paddle ports; `PADDLE_POLLS`): the host's left/right turn
+    /// paddle 0, its fire is the paddle's button. `paddle` is the knob (0 = fully clockwise,
+    /// `PADDLE_MAX` fully anticlockwise) and `axis` the stick's X (-32768..32767, 0 centred).
+    paddles: bool,
+    paddle: u16,
+    axis: i16,
 }
+
+/// INPT0-3 reads in one frame that mark a paddle game: a paddle kernel reads its pot every line
+/// (Kaboom!: about 180 a frame), a joystick game at most a handful.
+pub const PADDLE_POLLS: u32 = 64;
+/// The knob's turn per frame under the keys or the d-pad (a full turn in about a second).
+pub const PADDLE_STEP: u16 = coconut_core::PADDLE_MAX / 60;
+/// The stick's X below this (of 32767) leaves the knob where the keys put it.
+pub const PADDLE_DEADZONE: i16 = 4000;
 
 /// The window's width: the TIA's 160 pixels.
 pub const FRAME_W: usize = coconut_core::tia::WIDTH;
@@ -103,6 +117,9 @@ impl Console {
             frame: Vec::new(),
             frame_h: 0,
             rgba: Vec::new(),
+            paddles: false,
+            paddle: coconut_core::PADDLE_MAX / 2,
+            axis: 0,
         };
         c.apply_inputs();
         c.refresh();
@@ -117,8 +134,13 @@ impl Console {
     }
 
     pub fn run_frame(&mut self) {
+        self.turn_paddle();
         self.apply_inputs();
+        self.atari.bus.pot_reads = 0;
         self.atari.run_frame();
+        if !self.paddles && self.atari.bus.pot_reads >= PADDLE_POLLS {
+            self.paddles = true;
+        }
         self.panel.reset_frames = self.panel.reset_frames.saturating_sub(1);
         self.panel.select_frames = self.panel.select_frames.saturating_sub(1);
         // a press that has run out lets go before the next frame
@@ -126,22 +148,56 @@ impl Console {
         self.refresh();
     }
 
-    /// Hands the host's joystick and switches to the machine.
+    /// Paddle mode: whether the game reads paddles (found from its polling; it stays on for the
+    /// cartridge).
+    pub fn paddles(&self) -> bool {
+        self.paddles
+    }
+
+    /// The stick's X for paddle 0 (`axis`).
+    pub fn set_axis(&mut self, x: i16) {
+        self.axis = x;
+    }
+
+    /// One frame of the knob: the stick, when pushed, sets it outright (right = clockwise);
+    /// otherwise left / right turn it.
+    fn turn_paddle(&mut self) {
+        use crate::input::{LEFT, RIGHT};
+        let max = coconut_core::PADDLE_MAX as i32;
+        let x = self.axis as i32;
+        let p = if x.abs() >= PADDLE_DEADZONE as i32 {
+            max / 2 - x * (max / 2) / 32767
+        } else {
+            let step = PADDLE_STEP as i32;
+            let b = self.buttons;
+            self.paddle as i32 + if b & LEFT != 0 { step } else { 0 } - if b & RIGHT != 0 { step } else { 0 }
+        };
+        self.paddle = p.clamp(0, max) as u16;
+    }
+
+    /// Hands the host's joystick (or paddle) and switches to the machine.
     fn apply_inputs(&mut self) {
         use crate::input::{B, FIRE_A, RESET, SELECT};
         let b = self.buttons;
         let mut joy = 0;
+        if self.paddles {
+            // Paddle 0's button is the left port's RIGHT line (SWCHA D7).
+            self.atari.set_paddle(0, Some(self.paddle));
+            if b & (FIRE_A | B) != 0 {
+                joy |= coconut_core::joy::RIGHT;
+            }
+        }
         for (bit, j) in [
             (crate::input::UP, coconut_core::joy::UP),
             (crate::input::DOWN, coconut_core::joy::DOWN),
             (crate::input::LEFT, coconut_core::joy::LEFT),
             (crate::input::RIGHT, coconut_core::joy::RIGHT),
         ] {
-            if b & bit != 0 {
+            if b & bit != 0 && !self.paddles {
                 joy |= j;
             }
         }
-        if b & (FIRE_A | B) != 0 {
+        if b & (FIRE_A | B) != 0 && !self.paddles {
             joy |= coconut_core::joy::FIRE;
         }
         self.atari.set_joystick(0, joy);
@@ -458,6 +514,50 @@ pub mod tests {
         let one = fit_4_3(&[0x123456], 1, 1);
         assert!(one.iter().all(|&p| p == 0x123456), "a single dot fills the picture");
         assert!(fit_4_3(&[], 0, 0).iter().all(|&p| p == 0));
+    }
+
+    #[test]
+    fn a_joystick_game_stays_on_the_joystick() {
+        let mut c = console();
+        for _ in 0..120 {
+            c.run_frame();
+        }
+        assert!(!c.paddles(), "hello never reads the paddle ports");
+    }
+
+    /// Kaboom! (COCONUT_ROMS, read only): the game's polling turns paddle mode on, the knob
+    /// moves the buckets after GAME RESET (the stick outright, the keys by turns) and fire is the
+    /// paddle button.
+    #[test]
+    fn kaboom_plays_with_the_paddle() {
+        let Some(rom) = coconut_test::roms_dir().map(|d| d.join("Kaboom! (USA).a26")).filter(|p| p.is_file()) else {
+            eprintln!("skipped: COCONUT_ROMS unset");
+            return;
+        };
+        let play = |axis: i16, keys: u16| {
+            let mut c = Console::open(&rom).unwrap();
+            for f in 0..240 {
+                c.set_axis(if f > 100 { axis } else { 0 });
+                let held = match f {
+                    60..70 => crate::input::RESET,
+                    100..110 => crate::input::FIRE_A,
+                    110.. => keys,
+                    _ => 0,
+                };
+                c.set_buttons(held);
+                c.run_frame();
+            }
+            (c.paddles(), c.paddle, coconut_test::frame_hash(&c.atari))
+        };
+        let (on, centre, still) = play(0, 0);
+        assert!(on, "Kaboom! polls its paddle every line");
+        assert_eq!(centre, coconut_core::PADDLE_MAX / 2);
+        let (_, right, r) = play(32767, 0);
+        let (_, left, l) = play(-32768, 0);
+        assert_eq!((right, left), (0, coconut_core::PADDLE_MAX), "the stick sets the knob outright");
+        assert!(r != still && l != still && r != l, "the buckets follow the knob");
+        let (_, keyed, k) = play(0, crate::input::RIGHT);
+        assert_eq!((keyed, k), (0, r), "held right, the keys turn the knob to its stop");
     }
 
     #[test]

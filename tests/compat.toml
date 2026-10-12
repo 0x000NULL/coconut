@@ -71,3 +71,30 @@ frames = 300
 shot = [
     { frame = 300, name = "title", hash = "d7deb60043cabc0a" },
 ]
+
+[[title]]
+name = "kaboom-paddle"
+file = "Kaboom! (USA).a26"
+sha1 = "40d4df4f8e4a69a299ae7678c17e72bedeb70105"
+scheme = "2K"
+input = "kaboom-paddle.toml"
+frames = 400
+shot = [
+    { frame = 180, name = "right", pending = "M5: awaiting review" },
+    { frame = 260, name = "left", pending = "M5: awaiting review" },
+    { frame = 400, name = "centre", pending = "M5: awaiting review" },
+]
+
+[[title]]
+name = "pitfall2"
+file = "Pitfall II - Lost Caverns (USA).a26"
+sha1 = "920cfbd517764ad3fa6a7425c031bd72dc7d927c"
+scheme = "DPC"
+input = "pitfall2-run.toml"
+frames = 800
+shot = [
+    { frame = 150, name = "start", pending = "M5: awaiting review" },
+    { frame = 400, name = "running", pending = "M5: awaiting review" },
+    { frame = 600, name = "bat", pending = "M5: awaiting review" },
+    { frame = 800, name = "river", pending = "M5: awaiting review" },
+]

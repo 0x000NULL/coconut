@@ -17,18 +17,21 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | CPU unit tests (RMW dummy write, page-cross read, BRK, decimal ADC/SBC) | coconut-core `cpu::tests` | PASS |
 | SingleStepTests 6502 (first 1000 cases of each of 244 opcodes; registers, RAM, every bus cycle) | coconut-test/tests/singlestep.rs | PASS, 244,000 cases. `COCONUT_SST_FULL=1` (full clone) runs all 10,000 a file |
 | Klaus Dormann 6502 functional test (decimal mode on) | coconut-test/tests/dormann.rs | PASS (success trap $3469 after 30,646,177 instructions) |
-| missingno-vcs-tests self-tests (NTSC builds; RAM verdicts) | coconut-test/tests/missingno.rs + tests/missingno.toml | 54 gated passes, 43 pending (M5 cartridge schemes, M7 merged HMOVE pulses), 0 failing |
+| missingno-vcs-tests self-tests (NTSC builds; RAM verdicts) | coconut-test/tests/missingno.rs + tests/missingno.toml | 77 gated passes, 20 pending (6 M7 merged HMOVE pulses, 14 schemes outside v1.0), 0 failing |
 | RIOT unit tests (timer start and underflow, ports) | coconut-core `riot::tests` | PASS |
 | Bankswitch detection (sizes, signatures, Superchip) | coconut-core `cart::detect::tests` | PASS |
+| Every v1.0 scheme's mapper (E0 slices, 3F residue latch, E7 / FA / Superchip RAM ports, FA's D0 gate, FE's D5 latch, UA, 0840, EF, F0) and the DPC (fetch and wrap, flag edges, RNG law, oscillator period) | coconut-core `cart::tests`, `cart::dpc::tests` | PASS |
+| Paddles: Kaboom! turns paddle mode on, the stick and the keys move the buckets, fire is the paddle button; hello stays on the joystick | coconut-frontend `glue::tests::kaboom_plays_with_the_paddle` (COCONUT_ROMS), `a_joystick_game_stays_on_the_joystick` | PASS |
 | hello.a26 reaches its first VSYNC; 262-line frames | coconut-test/tests/own_roms.rs | PASS |
 | `coconut --headless` end to end | coconut-frontend/tests/headless.rs | PASS |
-| Save states round-trip (frames after a load repeat the frames after the save; the state bytes match again) | coconut-test/tests/savestate.rs | PASS: hello always; Pitfall! (4K), Solaris (F6), Kaboom! (2K) with COCONUT_ROMS |
+| Save states round-trip (frames after a load repeat the frames after the save; the state bytes match again) | coconut-test/tests/savestate.rs | PASS: hello always; Pitfall! (4K), Solaris (F6), Kaboom! (2K), Pitfall II (DPC, music playing) with COCONUT_ROMS |
 | Pitfall! through the frontend: its input mask reaches the reviewed `running` checkpoint, and a slot file round-trips | coconut-frontend `app::tests::pitfall_plays_with_the_joystick_and_a_slot_round_trips` (COCONUT_ROMS) | PASS |
-| Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders, sound length) | coconut-frontend unit tests | PASS (106) |
+| Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders, sound length) | coconut-frontend unit tests | PASS (108) |
 | TIA audio: every AUDC row's period, the div-31 duty, AUDF division, the resampler's length and DC block, no allocation while running | coconut-core `audio::tests` | PASS |
-| TIA audio by ear (Pitfall!, River Raid; Pitfall II's DPC music after M5) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | M4: sent for review |
+| TIA audio by ear (Pitfall!, River Raid) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | M4: sent for review |
+| DPC music by ear (Pitfall II) | `listen-pitfall2.toml`, `target/listen/coconut-m5-pitfall2.flac` | M5: sent for review |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 16 pinned, PASS; 12 held `pending = "M7: ..."` (below) |
-| Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 10 pinned, PASS |
+| Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 10 pinned, PASS; 7 M5 shots (Pitfall II, Kaboom! with the paddle) awaiting review |
 
 ## CPU
 
@@ -55,10 +58,14 @@ tia-render and tia-timing self-test except the six below.
 Pending M7 (the serialiser effects of merged HMOVE pulses): collision/latency-swallow (part B),
 merge-delivery, merge-delivery-replant, merge-delivery-stretch, merge-delivery-train, stuck-drift.
 
-Pending M5: the cartridge
-tests for schemes not written yet (M5), including DPC (whose test images are 10,496 bytes, one
-more than the Pitfall II dump: detection is widened in M5), and schemes outside v1.0 (BF, DF,
-SB, 03E0, 0FA0, FC, Jane, MDM, WD: M5 decides whether each is in scope, and records it here).
+Gated at M5: every cartridge self-test for the v1.0 schemes (bank-0840, 3e, 3e-wide, 3f, e0,
+e7, ef, f0, fa, fe, hotspot-window, ua) and all eleven dpc-* tests, beside the M0 ones (f4, f6,
+f8, mirror-2k, power-on-bank, ram-superchip).
+
+Post-v1.0, schemes outside v1.0: 03E0, 0FA0, 3E+ (3ep, 3ep-wide), BF, DF, FC, Jane, MDM,
+SB, WD, WF8, X07 and CV (ram-cv). Each fails or is refused because Coconut has no such mapper;
+none is needed by an exit title. They stay listed in tests/missingno.toml so the suite cannot
+grow silently.
 
 ### Screenshot tests
 
@@ -139,9 +146,70 @@ of each frame), not a fault.
 
 ## Bankswitching
 
-Detected from size and signatures (`coconut-core/src/cart/detect.rs`). Mappers present at M0:
-2K, 4K, F8, F6, F4 and their Superchip variants. The rest (FE, E0, 3F, 3E, FA, E7, UA, DPC, 0840,
-EF, F0) are detected and refused with "not supported yet" until M5. No sha1 overrides yet.
+Detected from size and signatures (`coconut-core/src/cart/detect.rs`); no sha1 overrides. The
+cart sees every bus cycle and maps its 4K window as 32 pages of 128 bytes (ROM, a RAM read port
+or a RAM write port), rebuilt on each switch (`cart/mod.rs`). With no R/W line on the edge, a
+read of a write port stores the bus residue into the RAM (the ghost write).
+
+| Scheme | Size | Switching | Power-on |
+|---|---|---|---|
+| 2K, 4K | up to 4K | none (a 2K image mirrors) | |
+| F8, F6, F4 (+SC: 128 B RAM, write $1000, read $1080) | 8K, 16K, 32K | any access to $1FF8-9 / $1FF6-9 / $1FF4-B; a hotspot read answers from the bank it selects (US 4,368,515 / 4,432,067) | last bank |
+| EF (+SC) | 64K | $1FE0-$1FEF, as F8 | last bank |
+| F0 | 64K | each access to $1FF0 steps the bank, 15 wrapping to 0 | bank 0 |
+| FA | 12K + 256 B RAM (write $1000, read $1100) | $1FF8-$1FFA, only when D0 of the byte on the bus is 1: the written value, or the old bank's byte on a read (US 4,485,457) | bank 2 |
+| E0 | 8K | $1FE0-$1FF7: segment (A4-A3) gets 1K slice (A2-A0); segment 3 is slice 7 | slices 4, 5, 6 |
+| E7 | 16K + 2K RAM | $1FE0-6 ROM bank into $1000-$17FF, $1FE7 the 1K RAM (write $1000, read $1400), $1FE8-B the 256 B page (write $1800, read $1900); $1A00-$1FFF is bank 7's top | bank 0 |
+| 3F | 2K banks | an access with A12, A7, A6 low arms; if A12 rises on the next cycle the bus residue (the stored value) picks the lower 2K bank, modulo the bank count | bank 0 |
+| 3E | 2K banks + 32K RAM | writes to $3F (ROM bank) or $3E (1K RAM bank: read $1000, write $1400) | bank 0 |
+| FE | 8K | the cycle after any access to $01FE latches D5 of the bus: 1 bank 0, 0 bank 1 | bank 0 |
+| UA | 8K | A12 low, A9 high: A6-A5 = 01 bank 0, 10 bank 1 ($0220 / $0240) | bank 0 |
+| 0840 | 8K | A12 low, A11 high: bank = A6 ($0800 / $0840) | bank 0 |
+| DPC | 8K F8 + 2K graphics (10,240-10,496 bytes) | F8 hotspots; the chip below | bank 1 |
+
+Detection: 3E needs stores to both $3E and $3F (`85 3E`, `85 3F`); EF an absolute NOP, BIT, LDA
+or STA of $1FE0-$1FEF or $FFE0-$FFEF (F0's single hotspot is $1FF0). Power-on banks are undefined
+on the hardware; the table's are the ones the games' reset vectors need.
+
+## DPC
+
+`coconut-core/src/cart/dpc.rs`, from US Patent 4,644,495 and the missingno dpc-* headers. The
+registers answer $1000-$107F and the A11 mirror $1800-$187F. Direction is A6 alone (no R/W line),
+so a write to a read window acts as a read and a read of a write window latches the bus residue.
+Eight fetchers: 11-bit down-counters that read the 2K graphics ROM backwards (counter c gives the
+byte at $7FF - c), with a flag from two comparators on the low byte (equal to Bottom resets,
+equal to Top sets, set wins; a Top write resets first). Read windows: data, data AND flag,
+nibble-swapped, bit-reversed, shifted right / left (zero fill), flag. The RNG is the patent's
+8-bit LFSR (shift left, new bit 0 = XNOR of bits 3, 4, 5, 7), stepped by each read of
+$1000-$1003; a write to $1070-$1077 resets it to 0. Draw-line (DF4) adds Top into its latch on
+reads of $1004/$1005 and puts MOVAMT in the high nibble when the add carries.
+
+Music: DF5-DF7 in music mode count their low byte down from Top, reloading after 0, so each flag
+is a square wave of period Top + 1 clocks; $1004-$1007 sum them with weights 4, 5, 6 (0-15),
+which Pitfall II writes to AUDV0 every line. The clock is the fetcher's read strobe (D5 = 0) or
+the cart's RC oscillator (D5 = 1), which the cart runs from the bus cycles it sees (including
+those under WSYNC). The oscillator is 19,921 Hz. The patent gives only 15-80 kHz (42 kHz
+preferred) and the part varies cart to cart, so the value is fitted: the music's note
+periods (Top + 1 = 60, 64, 72, 81, 86, 91, 96, 108, 121, 128, 144, 152, 161, 181, 215) land on
+equal temperament at A440 to 5.6 cents RMS at this clock (an E-major scale, A at 110.1 and
+218.9 Hz). In-tune clocks repeat every semitone; 19,921 Hz is the one nearest the ~20 kHz an
+AtariAge hardware thread reports (CLEAN-ROOM). The listening pass judges it.
+
+## Paddles
+
+A paddle is a pot charging a capacitor on INPT0-3: VBLANK D7 grounds them (D7 reads 0), and once
+released, INPTx D7 rises after the pot's charge time, counted in lines (`tia.rs` `pot_line`).
+`Atari::set_paddle(n, Some(pos))` sets the knob, 0 (fully clockwise) to `PADDLE_MAX` (1000),
+as 40 + pos x 140 / 1000 lines; `None` unplugs it (never charges: a joystick game sees no pot).
+The span is calibrated on Kaboom!, which reads 46 lines (buckets hard right) to 165 (hard left)
+(`cargo run --example paddle_sweep`); other paddle games are checked per game at M8. A paddle's
+button is its port's joystick line: paddle 0 on RIGHT (SWCHA D7), paddle 1 on LEFT (D6).
+
+The frontend turns paddle mode on when a game reads INPT0-3 at least 64 times in a frame (a
+paddle kernel reads its pot every line; Kaboom! about 180 times), and says so once in a toast.
+Then the first pad's left stick X sets the knob outright (past a dead zone), left / right on the
+keys or the d-pad turn it (a full turn in a second), and fire is the paddle button. Input
+scripts take `paddle = N` on a step and the `PADDLE_FIRE` button.
 
 ## Palettes
 
@@ -160,6 +228,9 @@ committed; `COCONUT_COMPAT_RECORD=1` writes them to target/compat):
 - Adventure: power-on, then the gold castle after RESET (`reset-at-120.toml`).
 - Space Invaders: attract, then the game after RESET.
 - River Raid, Solaris and Kaboom! at frame 300.
+- M5, awaiting review: Pitfall II (`pitfall2-run.toml`: the start, running, the bat, the
+  underground river) and Kaboom! with the paddle (`kaboom-paddle.toml`: hard right, hard left, a
+  catch scored, centred).
 
 Space Invaders' attract shot has short black dashes down the left edge. They are HMOVE blanks
 (the comb): `cargo run --example hmove_lines -- <rom> 100` lists the lines whose blank an HMOVE
@@ -171,9 +242,9 @@ don't show (only line 233 does).
 | Title | sha1 | Scheme | M2 |
 |---|---|---|---|
 | Adventure (USA) | e07e48d463d30321239a8acc00c490f27f1f7422 | 4K | renders; RESET starts at the gold castle with the key |
-| Kaboom! (USA) | 40d4df4f8e4a69a299ae7678c17e72bedeb70105 | 2K | title renders (paddles at M5) |
+| Kaboom! (USA) | 40d4df4f8e4a69a299ae7678c17e72bedeb70105 | 2K | title renders; M5: plays with the paddle |
 | Pitfall! (USA) | 8d525480445d48cc48460dc666ebad78c8fb7b73 | 4K | renders; the scripted run and fall play correctly |
-| Pitfall II - Lost Caverns (USA) | 920cfbd517764ad3fa6a7425c031bd72dc7d927c | DPC (10495 bytes) | refused until M5 |
+| Pitfall II - Lost Caverns (USA) | 920cfbd517764ad3fa6a7425c031bd72dc7d927c | DPC (10495 bytes) | M5: plays (the jungle, the bat, the river and its eels), three-voice music |
 | River Raid (USA) | 40329780402f8247f294fe884ffc56cc3da0c62d | 4K | attract mode renders |
 | Solaris (USA) | 33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf | F6 | title renders |
 | Space Invaders (USA) | 31d9668fe5812c3d2e076987ca327ac6b2e280bf | 4K | attract and game render |

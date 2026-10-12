@@ -271,7 +271,14 @@ pub struct Tia {
     pub inpt: [u8; 6],
     pub fire: [bool; 2],
     latched: [bool; 2],
+    /// The paddle pots: lines from the end of a dump until INPTx D7 reads 1 (`NO_POT`: nothing
+    /// attached, never charges), and the lines charged so far.
+    pub pot: [u16; 4],
+    charged: [u16; 4],
 }
+
+/// A pot that never charges: no paddle attached.
+pub const NO_POT: u16 = u16::MAX;
 
 fn blank_frame() -> Vec<u8> {
     vec![0; WIDTH * MAX_LINES]
@@ -315,6 +322,8 @@ impl Tia {
             inpt: [0x80; 6],
             fire: [false; 2],
             latched: [false; 2],
+            pot: [NO_POT; 4],
+            charged: [0; 4],
         }
     }
 
@@ -392,6 +401,24 @@ impl Tia {
         self.hpos = 0;
         self.hblank = true;
         self.line += 1;
+        self.pot_line();
+    }
+
+    /// A line of charging for the paddle capacitors not held by the dump: INPTx D7 rises once
+    /// a capacitor has charged for its pot's lines.
+    #[inline]
+    fn pot_line(&mut self) {
+        if self.regs[VBLANK as usize] & 0x80 != 0 {
+            return;
+        }
+        for i in 0..4 {
+            if self.inpt[i] == 0 && self.pot[i] != NO_POT {
+                self.charged[i] += 1;
+                if self.charged[i] >= self.pot[i] {
+                    self.inpt[i] = 0x80;
+                }
+            }
+        }
     }
 
     /// NUSIZ for object `o` (players and missiles share their player's register).
@@ -660,6 +687,7 @@ impl Tia {
             self.hblank = true;
             self.wsync = false;
             self.line += 1;
+            self.pot_line();
             if self.line as usize >= MAX_LINES {
                 self.end_frame();
             }
@@ -716,10 +744,11 @@ impl Tia {
             }
             VBLANK => {
                 // D7: dump the paddle capacitors to ground (INPT0-3 read 0). They charge again
-                // through the paddles' pots once released: M5 (paddles); with none attached they
+                // through the paddles' pots once released (`pot_line`); with none attached they
                 // stay discharged.
                 if v & 0x80 != 0 {
                     self.inpt[..4].fill(0);
+                    self.charged = [0; 4];
                 }
                 // D6: latch the fire buttons (a press latches until D6 is cleared).
                 if v & 0x40 != 0 && old & 0x40 == 0 {

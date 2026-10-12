@@ -1,0 +1,27 @@
+# Kaboom! with paddle 0: GAME RESET at 60, the paddle button at 100 (the bomber starts), the knob
+# centred, then hard right at 130, hard left at 200, back to the middle at 300.
+[[step]]
+at = 0
+paddle = 500
+
+[[step]]
+at = 60
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 100
+buttons = ["PADDLE_FIRE"]
+frames = 10
+
+[[step]]
+at = 130
+paddle = 0
+
+[[step]]
+at = 200
+paddle = 1000
+
+[[step]]
+at = 300
+paddle = 500

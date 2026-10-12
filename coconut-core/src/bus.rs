@@ -30,11 +30,15 @@ pub struct Bus {
     pub data_bus: u8,
     /// CPU cycles since power-on.
     pub cycles: u64,
+    /// Reads of the paddle ports INPT0-3 since the host last cleared it: paddle games poll them
+    /// every line, so a host can tell when a game wants paddles.
+    #[cfg_attr(feature = "savestate", serde(skip))]
+    pub pot_reads: u32,
 }
 
 impl Bus {
     pub fn new(cart: Cart) -> Self {
-        Bus { tia: Tia::new(), riot: Riot::new(), cart, data_bus: 0, cycles: 0 }
+        Bus { tia: Tia::new(), riot: Riot::new(), cart, data_bus: 0, cycles: 0, pot_reads: 0 }
     }
 
     /// One CPU cycle of time for the TIA and the RIOT.
@@ -60,6 +64,9 @@ impl CpuBus for Bus {
             self.cart.access(a, self.data_bus, false)
         } else {
             let v = if a & 0x80 == 0 {
+                if (0x08..0x0C).contains(&(a & 0x0F)) {
+                    self.pot_reads += 1;
+                }
                 let m = Tia::read_mask(a);
                 (self.tia.read(a) & m) | (self.data_bus & !m)
             } else if a & 0x200 == 0 {
