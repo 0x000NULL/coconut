@@ -85,11 +85,20 @@ start-delay clocks left widens the dot, with one left swallows it) is what the g
 collision/stuck-drift and collision/latency-swallow require, and the only change is the
 drifting missile row (some dots two clocks wide, some missing). Every other golden is unchanged.
 
-Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed at M7:
+Held with `pending = "M7: ..."` (hash recorded, not checked). At M7 each was rendered from its
+PAL build under PAL and set beside missingno's real-console capture of the same test
+(`target/m7/m7-held-goldens-vs-pal-hardware.png`, sent for review); the notes below are the M2
+reasons, with M7's status after each:
 
 - hmove-values: the re-home rows. Bands 1-2 are blank where in-flight start pipelines (which
   begin 4 clocks before the pixel) should re-phase them to x=17. The settled columns match.
-- midline-pf: the playfield cell sampling phase is unverified.
+  M7: still open. Per the header the re-home line of bands 1-4 should show x=17, band 0 and 9-15
+  blank, bands 5-8 the previous column. Coconut gets band 0 and 5-15 right and bands 1-4 wrong
+  (blank, blank, x=15, blank). A rule re-phasing a draw whose decode is due within the 4 - delay
+  steps before the plant fixed band 1 and broke band 0 (reverted); see PROGRESS.
+- midline-pf: the playfield cell sampling phase is unverified. M7: the PAL render matches the
+  real-console capture's structure (the stripes, the diagonal of PF2 runs stepping left a line at
+  a time); the capture's resolution (about 3.5 pixels a line, RF) cannot settle a one-clock phase.
 - hmove-live-reach, hmove-live-seam, hmove-strobe-line (strobe rows) and every hmove-stuck-* test
   (grid, latch, player, release, stretch, widths): their drift-beat (widen/swallow) rows depend on
   the merged-pulse serialiser. Their displacements match the headers.
@@ -107,7 +116,20 @@ Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed 
   grid; an object stops when the counter equals its latched HM nibble ^ 7, compared with HM as it
   stood 3 clocks before the slot. HMOVE sets the comb latch, sampled at clock 64 (HBLANK ends at
   76 instead of 68) and cleared at 225. Pulses in HBLANK are real motion clocks; in the visible
-  span an extra pulse merges with the regular clock.
+  span an extra pulse merges with the regular clock: the counter moves once, but the merged pulse
+  offers a second advance (M7, fitted to the missingno merge-delivery*, stuck-drift and
+  latency-swallow headers' per-leg cells):
+  - a single-width player's pattern scan takes it in the start decode (after the clock the
+    decode fired, and not when it would finish the decode: the first bit is never skipped), on
+    the first pattern bit at any phase, and while counting only at counter phase 1;
+  - a double-width player's scan takes it in the start decode, on the 2nd bit's first clock,
+    and from the 4th bit on only at counter phase 3 (the 1st and 3rd bits refuse it); a taken
+    advance swallows the scan's natural step two clocks later;
+  - a missile with two start-delay clocks left draws its dot a clock wider; with one left the
+    dot is swallowed (residues 3 and 2 of stuck-drift);
+  - the second advance is applied after the clock's pixel (it first shows at the next clock).
+  A reset strobe also suppresses a start decode fired on the clock before the write lands.
+  Quadruple-width players take it only in the start decode (no test pins more).
 - Collisions latch whenever VBLANK is off, HBLANK included. The playfield is latched per 4-clock
   cell. RSYNC: HBLANK starts in the cycle's last clock; the line restarts at its end.
 - TIA writes land at the end of the CPU cycle; reads drive only D7-D6 (collisions) or D7 (inputs).
