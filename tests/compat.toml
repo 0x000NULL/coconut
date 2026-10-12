@@ -13,9 +13,9 @@ scheme = "4K"
 input = "pitfall-run.toml"
 frames = 400
 shot = [
-    { frame = 100, name = "title", pending = "M2 review" },
-    { frame = 300, name = "running", pending = "M2 review" },
-    { frame = 400, name = "underground", pending = "M2 review" },
+    { frame = 100, name = "title", hash = "cdd13ec2200e5070" },
+    { frame = 300, name = "running", hash = "9bb3c453a6af0bfe" },
+    { frame = 400, name = "underground", hash = "5c009792fff7b543" },
 ]
 
 [[title]]
@@ -26,8 +26,8 @@ scheme = "4K"
 input = "reset-at-120.toml"
 frames = 200
 shot = [
-    { frame = 100, name = "power-on", pending = "M2 review" },
-    { frame = 200, name = "gold-castle", pending = "M2 review" },
+    { frame = 100, name = "power-on", hash = "272618a3604471cf" },
+    { frame = 200, name = "gold-castle", hash = "564a10974b628fa6" },
 ]
 
 [[title]]
@@ -38,8 +38,8 @@ scheme = "4K"
 input = "reset-at-120.toml"
 frames = 200
 shot = [
-    { frame = 100, name = "attract", pending = "M2 review" },
-    { frame = 200, name = "game", pending = "M2 review" },
+    { frame = 100, name = "attract", hash = "95c263f60714b472" },
+    { frame = 200, name = "game", hash = "12f2cbf75494d4e6" },
 ]
 
 [[title]]
@@ -49,7 +49,7 @@ sha1 = "40329780402f8247f294fe884ffc56cc3da0c62d"
 scheme = "4K"
 frames = 300
 shot = [
-    { frame = 300, name = "attract", pending = "M2 review" },
+    { frame = 300, name = "attract", hash = "b7c8bd7ed126063a" },
 ]
 
 [[title]]
@@ -59,7 +59,7 @@ sha1 = "33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf"
 scheme = "F6"
 frames = 300
 shot = [
-    { frame = 300, name = "title", pending = "M2 review" },
+    { frame = 300, name = "title", hash = "a8e7c98f14aa0d4b" },
 ]
 
 [[title]]
@@ -69,5 +69,5 @@ sha1 = "40d4df4f8e4a69a299ae7678c17e72bedeb70105"
 scheme = "2K"
 frames = 300
 shot = [
-    { frame = 300, name = "title", pending = "M2 review" },
+    { frame = 300, name = "title", hash = "d7deb60043cabc0a" },
 ]

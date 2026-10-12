@@ -331,6 +331,11 @@ impl Tia {
         format!("h{} {} hb{} comb{} ripple{}", self.hpos, parts.join(" | "), self.hblank as u8, self.comb as u8, self.ripple)
     }
 
+    /// This line's horizontal blank is extended to clock 76 by an HMOVE (the comb).
+    pub fn hmove_blank(&self) -> bool {
+        self.combing
+    }
+
     /// VSYNC is on (D1).
     pub fn vsync(&self) -> bool {
         self.regs[VSYNC as usize] & 0x02 != 0

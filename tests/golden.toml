@@ -15,7 +15,7 @@ path = "tests/roms/bin/hello.a26"
 in_repo = true
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "4e2697a290162755" },
 ]
 
 [[program]]
@@ -23,7 +23,7 @@ name = "calibration"
 path = "missingno-vcs-tests/roms/harness/calibration_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "301ed6e0cc8f3820" },
 ]
 
 [[program]]
@@ -31,7 +31,7 @@ name = "colors"
 path = "missingno-vcs-tests/roms/tia-render/colors_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "7dd468fce2cd9aae" },
 ]
 
 [[program]]
@@ -39,7 +39,7 @@ name = "draw-delay"
 path = "missingno-vcs-tests/roms/tia-render/draw-delay_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "f948936b65f1aff8" },
 ]
 
 [[program]]
@@ -47,7 +47,7 @@ name = "object-priority"
 path = "missingno-vcs-tests/roms/tia-render/object-priority_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "c36a6fdfd4d86c7a" },
 ]
 
 [[program]]
@@ -55,7 +55,7 @@ name = "pf-priority"
 path = "missingno-vcs-tests/roms/tia-render/pf-priority_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "03f51c1a0c3ec09b" },
 ]
 
 [[program]]
@@ -63,7 +63,7 @@ name = "score-mode"
 path = "missingno-vcs-tests/roms/tia-render/score-mode_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "5d00af2629e61e05" },
 ]
 
 [[program]]
@@ -71,7 +71,7 @@ name = "hmove-comb"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-comb_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "782a1cedb96e15ab" },
 ]
 
 [[program]]
@@ -79,7 +79,7 @@ name = "hmove-late"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-late_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "d0c4762d1419ec70" },
 ]
 
 [[program]]
@@ -87,7 +87,7 @@ name = "hmove-line-end"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-line-end_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "d401ee1a85a854dd" },
 ]
 
 [[program]]
@@ -95,7 +95,7 @@ name = "hmove-live-reach"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-live-reach_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "9c5412345612492a", pending = "M7: drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -103,7 +103,7 @@ name = "hmove-live-seam"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-live-seam_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "6e789473721603dd", pending = "M7: drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -111,7 +111,7 @@ name = "hmove-rewrite-race"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-rewrite-race_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "c7f3fe88f9149fdb" },
 ]
 
 [[program]]
@@ -119,7 +119,7 @@ name = "hmove-strobe-line"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-strobe-line_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "a3aedb0b4c13bc24", pending = "M7: strobe rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -127,7 +127,7 @@ name = "hmove-stuck-grid"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-grid_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "175013d860c06926", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -135,7 +135,7 @@ name = "hmove-stuck-latch"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-latch_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "9220916bcf839ba0", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -143,7 +143,7 @@ name = "hmove-stuck-player"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-player_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "2c5212c70829330e", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -151,7 +151,7 @@ name = "hmove-stuck-release"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-release_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "fb833df6f2ebe7e6", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -159,7 +159,7 @@ name = "hmove-stuck-straddle"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-straddle_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "2c5212c70829330e", pending = "M7: NTSC binary byte-identical to hmove-stuck-player (same hash); no independent evidence" },
 ]
 
 [[program]]
@@ -167,7 +167,7 @@ name = "hmove-stuck-stretch"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-stretch_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "9f466caaa1375397", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -175,7 +175,7 @@ name = "hmove-stuck-widths"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-widths_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "156ec5adea58f307", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
 ]
 
 [[program]]
@@ -183,7 +183,7 @@ name = "hmove-values"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-values_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "e5771ccf5962e72d", pending = "M7: re-home rows (bands 1-2 blank; should re-phase to x=17)" },
 ]
 
 [[program]]
@@ -191,7 +191,7 @@ name = "midline-color"
 path = "missingno-vcs-tests/roms/tia-timing/midline-color_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "021781fd2c10221b" },
 ]
 
 [[program]]
@@ -199,7 +199,7 @@ name = "midline-grp"
 path = "missingno-vcs-tests/roms/tia-timing/midline-grp_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "0d1fe355a9824311" },
 ]
 
 [[program]]
@@ -207,7 +207,7 @@ name = "midline-pf"
 path = "missingno-vcs-tests/roms/tia-timing/midline-pf_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "28733e5879239fc5", pending = "M7: playfield cell sampling phase unverified" },
 ]
 
 [[program]]
@@ -215,7 +215,7 @@ name = "midline-resp"
 path = "missingno-vcs-tests/roms/tia-timing/midline-resp_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "013725b713508e9c" },
 ]
 
 [[program]]
@@ -223,7 +223,7 @@ name = "midline-vblank"
 path = "missingno-vcs-tests/roms/tia-timing/midline-vblank_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "97dec3c6cc5a9647" },
 ]
 
 [[program]]
@@ -231,5 +231,5 @@ name = "nusiz-draw"
 path = "missingno-vcs-tests/roms/tia-timing/nusiz-draw_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", pending = "M2 review" },
+    { frame = 60, name = "screen", hash = "83788c99a2203002" },
 ]
