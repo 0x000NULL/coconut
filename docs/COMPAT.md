@@ -28,8 +28,8 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | Pitfall! through the frontend: its input mask reaches the reviewed `running` checkpoint, and a slot file round-trips | coconut-frontend `app::tests::pitfall_plays_with_the_joystick_and_a_slot_round_trips` (COCONUT_ROMS) | PASS |
 | Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders, sound length) | coconut-frontend unit tests | PASS (108) |
 | TIA audio: every AUDC row's period, the div-31 duty, AUDF division, the resampler's length and DC block, no allocation while running | coconut-core `audio::tests` | PASS |
-| TIA audio by ear (Pitfall!, River Raid) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | M4: sent for review |
-| DPC music by ear (Pitfall II) | `listen-pitfall2.toml`, `target/listen/coconut-m5-pitfall2.flac` | M5: sent for review |
+| TIA audio by ear (Pitfall!, River Raid) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | PASS: the verdict (2026-10-12): "All of the audio files sounded good" (M4 accepted) |
+| DPC music by ear (Pitfall II) | `listen-pitfall2.toml`, `target/listen/coconut-m5-pitfall2.flac` | PASS: the same verdict covers Pitfall II and its pitch (OSC_HZ 19,921 Hz kept) |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 25 pinned, PASS; 3 held (hmove-values, hmove-stuck-player, -straddle; the M7 failure register) |
 | CORE-ABI v1.3 for the apps: NULL safety, frames, 48 kHz audio, states, refusals, the switches on the mask, paddles on the axes (Kaboom!), the frontend's window byte for byte | coconut-ffi/tests/abi.rs (docs/ffi-v1.3.md) | PASS (10, PAL included); golden `cabe7fa3072195f8` pinned (hello, 60 frames) |
 | Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 23 pinned, PASS (Pitfall II and Kaboom! with the paddle reviewed at M5); each title's standard (NTSC) and paddle mode checked; River Raid and Solaris play shots pinned at M8 (23 in all) |
@@ -190,6 +190,10 @@ Silence on many games is AUDC 0 with a volume: a constant level, which the DC bl
 Pitfall! running into the brick wall underground plays a 4-bit-poly scrape (AUDC1 = 1 for most
 of each frame), not a fault.
 
+The listening verdict (2026-10-12): "All of the audio files sounded good" on the
+listening-pass FLACs: Pitfall!, River Raid and Pitfall II (its DPC music). M4 accepted and
+closed.
+
 ## Own test ROMs (tests/roms, MIT)
 
 | ROM | Checks |
@@ -245,7 +249,8 @@ preferred) and the part varies cart to cart, so the value is fitted: the music's
 periods (Top + 1 = 60, 64, 72, 81, 86, 91, 96, 108, 121, 128, 144, 152, 161, 181, 215) land on
 equal temperament at A440 to 5.6 cents RMS at this clock (an E-major scale, A at 110.1 and
 218.9 Hz). In-tune clocks repeat every semitone; 19,921 Hz is the one nearest the ~20 kHz an
-AtariAge hardware thread reports (CLEAN-ROOM). The listening pass judges it.
+AtariAge hardware thread reports (CLEAN-ROOM). The listening pass (2026-10-12) found the
+music good, so the fit stays.
 
 ## Paddles
 
@@ -327,8 +332,8 @@ pending). "Hand-play" is what the v1.0 hand-play pass checks.
 |---|---|---|---|---|---|---|---|
 | Adventure (USA) | e07e48d463d30321239a8acc00c490f27f1f7422 | 4K | joystick; GAME SELECT picks levels 1-3; the difficulty switches change the dragons | power-on, the gold castle after RESET | 0.82 ms, 1551 | none known | the dragons, the bat, the bridge and carrying items through walls; level select |
 | Kaboom! (USA) | 40d4df4f8e4a69a299ae7678c17e72bedeb70105 | 2K | a paddle (automatic paddle mode: about 180 pot reads a frame) from a stick, the d-pad or the keys | the title; the paddle at hard right, hard left, a catch, centred; a save state round trip; the FFI's axes | 2.10 ms, 1161 | the knob's span is calibrated on this game (46-165 lines, COMPAT "Paddles"); a real paddle's travel and feel are not modelled | catching at every speed; the knob's reach to both walls from a stick and from the keys |
-| Pitfall! (USA) | 8d525480445d48cc48460dc666ebad78c8fb7b73 | 4K | joystick | the title, running, underground; a save state round trip; the frontend's input and slot round trip | 0.86 ms, 1369 | sound awaits the M4 listening verdict | vines, ladders, the crocodiles, the scorpion, the brick-wall scrape |
-| Pitfall II - Lost Caverns (USA) | 920cfbd517764ad3fa6a7425c031bd72dc7d927c | DPC (10495 bytes) | joystick | the start, running, the bat, the underground river; a save state round trip with the music playing | 0.93 ms, 1315 | the music's pitch is OSC_HZ = 19,921 Hz, fitted to the music's note periods (COMPAT "DPC"); awaits the M5 listening verdict | the music against memory of a real cart; the balloon, the river, the cross checkpoints |
-| River Raid (USA) | 40329780402f8247f294fe884ffc56cc3da0c62d | 4K | joystick | attract; M8: flying, faster, a life lost at 860 points | 0.85 ms, 1399 | sound awaits the M4 listening verdict | fuel, bridges, the speed changes, the explosion |
+| Pitfall! (USA) | 8d525480445d48cc48460dc666ebad78c8fb7b73 | 4K | joystick | the title, running, underground; a save state round trip; the frontend's input and slot round trip | 0.86 ms, 1369 | none known; the sound passed the listening pass | vines, ladders, the crocodiles, the scorpion, the brick-wall scrape |
+| Pitfall II - Lost Caverns (USA) | 920cfbd517764ad3fa6a7425c031bd72dc7d927c | DPC (10495 bytes) | joystick | the start, running, the bat, the underground river; a save state round trip with the music playing | 0.93 ms, 1315 | the music's pitch is OSC_HZ = 19,921 Hz, fitted to the music's note periods (COMPAT "DPC"); passed the listening pass | the music against memory of a real cart; the balloon, the river, the cross checkpoints |
+| River Raid (USA) | 40329780402f8247f294fe884ffc56cc3da0c62d | 4K | joystick | attract; M8: flying, faster, a life lost at 860 points | 0.85 ms, 1399 | none known; the sound passed the listening pass | fuel, bridges, the speed changes, the explosion |
 | Solaris (USA) | 33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf | F6 | joystick | the title; a save state round trip; M8: the start, warp flight through space, a planet run | 1.30 ms, 1200 | none known | the galactic map, warps, planet and corridor stages, a long session (F6 bank switching) |
 | Space Invaders (USA) | 31d9668fe5812c3d2e076987ca327ac6b2e280bf | 4K | joystick; GAME SELECT picks the variation (some for two players) | attract, the game after RESET | 0.86 ms, 1386 | the black dashes down the left edge in attract are HMOVE blanks, as on hardware (above) | a full wave, the mothership, a two-player game |
