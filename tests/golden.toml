@@ -95,7 +95,7 @@ name = "hmove-live-reach"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-live-reach_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "9c5412345612492a", pending = "M7: drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "d0f1df4bccc96354" },
 ]
 
 [[program]]
@@ -103,7 +103,7 @@ name = "hmove-live-seam"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-live-seam_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "6e789473721603dd", pending = "M7: drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "a370b144491ca0a0" },
 ]
 
 [[program]]
@@ -119,7 +119,7 @@ name = "hmove-strobe-line"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-strobe-line_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "a3aedb0b4c13bc24", pending = "M7: strobe rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "5fa011aafc7a69c6" },
 ]
 
 [[program]]
@@ -127,7 +127,7 @@ name = "hmove-stuck-grid"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-grid_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "175013d860c06926", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "eb7078c150da999b" },
 ]
 
 [[program]]
@@ -135,7 +135,7 @@ name = "hmove-stuck-latch"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-latch_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "9220916bcf839ba0", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "240a4fd63c5e7b2c" },
 ]
 
 [[program]]
@@ -143,7 +143,7 @@ name = "hmove-stuck-player"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-player_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "2c5212c70829330e", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "ae6ffa3f1fb93ef1", pending = "unverifiable at capture resolution; possible widen/swallow phase difference" },
 ]
 
 [[program]]
@@ -151,7 +151,7 @@ name = "hmove-stuck-release"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-release_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "fb833df6f2ebe7e6", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "3f1bfe044c01d8a9" },
 ]
 
 [[program]]
@@ -159,7 +159,7 @@ name = "hmove-stuck-straddle"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-straddle_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "2c5212c70829330e", pending = "M7: NTSC binary byte-identical to hmove-stuck-player (same hash); no independent evidence" },
+    { frame = 60, name = "screen", hash = "ae6ffa3f1fb93ef1", pending = "NTSC binary byte-identical to hmove-stuck-player: inherits its hold" },
 ]
 
 [[program]]
@@ -167,7 +167,7 @@ name = "hmove-stuck-stretch"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-stretch_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "9f466caaa1375397", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "d98bbe997e462e9b" },
 ]
 
 [[program]]
@@ -175,7 +175,7 @@ name = "hmove-stuck-widths"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-widths_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "156ec5adea58f307", pending = "M7: stuck-train drift-beat rows depend on the merged-pulse serialiser" },
+    { frame = 60, name = "screen", hash = "e48d65d5b3b1023d" },
 ]
 
 [[program]]
@@ -183,7 +183,7 @@ name = "hmove-values"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-values_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "e5771ccf5962e72d", pending = "M7: re-home rows (bands 1-2 blank; should re-phase to x=17)" },
+    { frame = 60, name = "screen", hash = "8ee8e1286e2e679e", pending = "M7/M8: re-home rows (bands 1-4)" },
 ]
 
 [[program]]
@@ -207,7 +207,7 @@ name = "midline-pf"
 path = "missingno-vcs-tests/roms/tia-timing/midline-pf_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "28733e5879239fc5", pending = "M7: playfield cell sampling phase unverified" },
+    { frame = 60, name = "screen", hash = "28733e5879239fc5" },
 ]
 
 [[program]]

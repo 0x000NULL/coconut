@@ -85,25 +85,42 @@ start-delay clocks left widens the dot, with one left swallows it) is what the g
 collision/stuck-drift and collision/latency-swallow require, and the only change is the
 drifting missile row (some dots two clocks wide, some missing). Every other golden is unchanged.
 
-Held with `pending = "M7: ..."` (hash recorded, not checked). At M7 each was rendered from its
-PAL build under PAL and set beside missingno's real-console capture of the same test
-(`target/m7/m7-held-goldens-vs-pal-hardware.png`, sent for review); the notes below are the M2
-reasons, with M7's status after each:
+At M7 the twelve goldens held since M2 were rendered from their PAL builds under PAL and set
+beside missingno's real-console captures of the same tests
+(`target/m7/m7-held-goldens-vs-pal-hardware.png`), and reviewed.
 
-- hmove-values: the re-home rows. Bands 1-2 are blank where in-flight start pipelines (which
-  begin 4 clocks before the pixel) should re-phase them to x=17. The settled columns match.
-  M7: still open. Per the header the re-home line of bands 1-4 should show x=17, band 0 and 9-15
-  blank, bands 5-8 the previous column. Coconut gets band 0 and 5-15 right and bands 1-4 wrong
-  (blank, blank, x=15, blank). A rule re-phasing a draw whose decode is due within the 4 - delay
-  steps before the plant fixed band 1 and broke band 0 (reverted); see PROGRESS.
-- midline-pf: the playfield cell sampling phase is unverified. M7: the PAL render matches the
-  real-console capture's structure (the stripes, the diagonal of PF2 runs stepping left a line at
-  a time); the capture's resolution (about 3.5 pixels a line, RF) cannot settle a one-clock phase.
-- hmove-live-reach, hmove-live-seam, hmove-strobe-line (strobe rows) and every hmove-stuck-* test
-  (grid, latch, player, release, stretch, widths): their drift-beat (widen/swallow) rows depend on
-  the merged-pulse serialiser. Their displacements match the headers.
-- hmove-stuck-straddle: its NTSC binary is byte-identical to hmove-stuck-player (same hash), so it
-  carries no independent evidence.
+Pinned at M7, re-recorded under the M7 model (merged pulses). For each: structure matches
+missingno's real-PAL capture; single-clock/single-line detail unverifiable at RF resolution
+(about 3.5 capture pixels a line):
+
+- midline-pf (the stripes; the diagonal of PF2 runs stepping left a line at a time)
+- hmove-live-reach, hmove-live-seam, hmove-strobe-line (the slopes and strobe rows)
+- hmove-stuck-grid (the dash grid), hmove-stuck-latch (the latch column), hmove-stuck-release
+  (the release columns), hmove-stuck-stretch and hmove-stuck-widths (the wide central blocks)
+
+Still held (`pending`, hash recorded, not checked):
+
+- hmove-values: the re-home rows of bands 1-4 are wrong (M7 failure register below). The broad
+  shape matches the capture; a known-wrong picture is not pinned.
+- hmove-stuck-player: our dashes break into "- --" groups where the capture's look smoother.
+  RF blur could explain it; a widen/swallow phase difference is as plausible. Unverifiable at
+  capture resolution; may stay open at v1.0 if no better source turns up.
+- hmove-stuck-straddle: its NTSC binary (the pinned build) is byte-identical to
+  hmove-stuck-player's, so it inherits that hold. (Its PAL and SECAM builds do differ.)
+
+## M7 failure register
+
+Every test that does not pass, with its cause as far as it is known (the M7 exit).
+
+| Test | Result | Cause |
+|---|---|---|
+| missingno collision/merge-delivery-replant | FAIL code $01: observed $0C, expected $4D (legs 1-8 merge-pixel profile) | A quad-width player, a stuck train's merged pulse meeting its start decode, and a RESP0 landing in that decode. No test header gives quad-width merge rules; Coconut's quad player takes a merged advance only in the start decode. Hypothesis: the quad scan follows the double-width rule thinned by its H@2-only stepping (Towers: the 4x scan clock passes 1 in 4), and the reset's plant must keep the merge pixel; not fitted, for want of per-cell evidence |
+| golden hmove-values (held) | re-home line of bands 1-4: blank, blank, x=15, blank; expected x=17 each | The header: a missile's start decode begins 4 clocks before its pixel, and a reset landing while that is in flight re-phases the dot 4 clocks after the reset. Coconut's in-flight window is its 2-clock start delay, so a reset landing 2-4 clocks before an old dot misses it. A rule re-phasing a draw whose decode was due within the 4 - delay counter steps fixed band 1 and broke band 0 (reverted): the plant has to be compared against the decode's 4-clock lead in colour clocks, not counter steps. Bands 0 and 5-15 are right |
+| golden hmove-stuck-player, hmove-stuck-straddle (held) | unverified | "- --" dash groups against smoother hardware dashes at RF resolution: blur, or a widen/swallow phase difference (above) |
+| missingno cartridge/bank-03e0, 0fa0, 3ep, 3ep-wide, bf, df, fc, jane, mdm, sb, wd, wf8, x07, ram-cv | FAIL or not detected | Schemes outside v1.0 (COMPAT "Bankswitching"); post-v1.0 |
+
+Everything else passes: 82 gated missingno self-tests in all three regions, 25 screenshot
+goldens, 17 title checkpoints, SST 6502, Dormann, and the unit and ABI tests.
 
 ## TIA model
 
