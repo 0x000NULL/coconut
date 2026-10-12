@@ -111,7 +111,7 @@ name = "hmove-rewrite-race"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-rewrite-race_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "c7f3fe88f9149fdb" },
+    { frame = 60, name = "screen", hash = "315dd4d9b33d2b0f" },  # re-pinned at M7 (was c7f3fe88f9149fdb): COMPAT "Screenshot tests"
 ]
 
 [[program]]
