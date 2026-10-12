@@ -7,7 +7,8 @@
 //! `tests/missingno.toml` gives every self-test a status: `"pass"` (gated: it must pass) or a
 //! pending note naming the milestone that owns it. A self-test missing from the table fails the
 //! run, so the suite cannot grow silently. A pending test that passes is reported (promote it).
-//! `COCONUT_MISSINGNO_ONLY=riot/timer` runs one test and prints its verdict.
+//! `COCONUT_MISSINGNO_ONLY=riot/timer` runs one test (or every test whose name starts with it) and
+//! prints the verdicts; `COCONUT_MISSINGNO_VERBOSE=1` prints every verdict.
 //!
 //! The NTSC builds run here; the verdicts are region-independent (PAL/SECAM builds: M7).
 
@@ -91,17 +92,18 @@ fn missingno_self_tests() {
     }
     let table: Table = toml::from_str(&std::fs::read_to_string(coconut_test::repo_root().join("tests/missingno.toml")).unwrap()).unwrap();
     let only = std::env::var("COCONUT_MISSINGNO_ONLY").ok();
+    let verbose = only.is_some() || std::env::var("COCONUT_MISSINGNO_VERBOSE").as_deref() == Ok("1");
     let tests = self_tests(&root);
     let mut failures = Vec::new();
     let mut promote = Vec::new();
     let (mut passed, mut pending) = (0, 0);
     for t in &tests {
-        if only.as_ref().is_some_and(|o| o != t) {
+        if only.as_ref().is_some_and(|o| !t.starts_with(o.as_str())) {
             continue;
         }
         let v = run(&root.join("roms").join(format!("{t}_ntsc.a26")));
         let status = table.status.get(t);
-        if only.is_some() {
+        if verbose {
             println!("{t}: {} (table: {})", describe(&v), status.map_or("missing", |s| s.as_str()));
         }
         match (status.map(|s| s.as_str()), &v) {
@@ -113,7 +115,7 @@ fn missingno_self_tests() {
         }
     }
     for t in table.status.keys() {
-        if !tests.contains(t) {
+        if only.is_none() && !tests.contains(t) {
             failures.push(format!("{t}: in tests/missingno.toml but not a self-test in the suite"));
         }
     }

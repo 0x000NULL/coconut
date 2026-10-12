@@ -7,8 +7,8 @@
 //! | 0 | 0 | 1 | RIOT RAM (A6-A0) |
 //! | 0 | 1 | 1 | RIOT I/O and timer |
 //!
-//! Every access is one CPU cycle: the device is accessed, then the TIA runs three colour clocks
-//! and the RIOT one cycle. A read while RDY is low (after a WSYNC write) first waits out whole
+//! Every access is one CPU cycle: the TIA runs the cycle's three colour clocks and then sees the
+//! access (it lands at the end of the cycle); the RIOT sees the access, then counts the cycle. A read while RDY is low (after a WSYNC write) first waits out whole
 //! cycles until the TIA reaches the start of the next line. The TIA drives only D7-D6 (collisions)
 //! or D7 (inputs) on a read; the other bits keep what was last on the data bus.
 
@@ -52,6 +52,8 @@ impl CpuBus for Bus {
         while self.tia.wsync {
             self.tick();
         }
+        // The TIA runs the cycle's three clocks first: the access reaches it at the cycle's end.
+        self.tia.tick();
         let a = addr & 0x1FFF;
         let v = if a & 0x1000 != 0 {
             self.cart.access(a, self.data_bus, false)
@@ -67,13 +69,19 @@ impl CpuBus for Bus {
             self.cart.access(a, v, false)
         };
         self.data_bus = v;
-        self.tick();
+        self.riot.tick();
+        self.cycles += 1;
         v
     }
 
     #[inline]
     fn write(&mut self, addr: u16, v: u8) {
         let a = addr & 0x1FFF;
+        if a & 0x1080 == 0 {
+            self.tia.tick_writing(a);
+        } else {
+            self.tia.tick();
+        }
         self.data_bus = v;
         if a & 0x1000 == 0 {
             if a & 0x80 == 0 {
@@ -85,7 +93,8 @@ impl CpuBus for Bus {
             }
         }
         self.cart.access(a, v, true);
-        self.tick();
+        self.riot.tick();
+        self.cycles += 1;
     }
 
     fn peek(&self, addr: u16) -> u8 {

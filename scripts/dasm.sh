@@ -9,6 +9,11 @@ PIN="$ROOT/scripts/dasm-pin.txt"
 VER="$(grep -v '^#' "$PIN" | head -n 1 | tr -d '\r')"
 case "$(uname -s)" in
     Darwin) PLAT=osx-x64 ;;
+    Linux) PLAT=linux-x64 ;;
+    MINGW* | MSYS* | CYGWIN*)
+        echo "dasm.sh: this is Windows; use the PowerShell twins (pwsh -File scripts/fetch-tests.ps1, scripts/build-test-roms.ps1)" >&2
+        exit 1
+        ;;
     *) PLAT=linux-x64 ;;
 esac
 set -- $(grep "^$PLAT " "$PIN" | tr -d '\r')
