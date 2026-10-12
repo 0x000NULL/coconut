@@ -559,6 +559,19 @@ impl Tia {
         }
     }
 
+    /// A merged pulse meeting missile `o` while its dot is in its start delay
+    /// (missingno-vcs-tests stuck-drift: the residue of the dot's column within the 4-clock
+    /// cell): with two delay clocks left the dot widens by a clock (residue 3); with one left it
+    /// is swallowed and draws nothing (residue 2); otherwise it is drawn as usual (0 and 1).
+    fn merged_missile(&mut self, o: usize) {
+        let ob = &mut self.objects[o];
+        match ob.pipe {
+            2 => ob.swallow = 3,
+            1 => ob.pipe = 0,
+            _ => {}
+        }
+    }
+
     /// One extra step of player `o`'s pattern scan (or its start decode; a stretched player then
     /// swallows its scan's next step).
     fn advance_scan(&mut self, o: usize) {
@@ -694,6 +707,9 @@ impl Tia {
                 self.motion_clock(o);
                 if p && !self.hblank && o <= P1 {
                     second[o] = self.merged_advance(o, phase);
+                }
+                if p && !self.hblank && (o == M0 || o == M1) {
+                    self.merged_missile(o);
                 }
             }
         }

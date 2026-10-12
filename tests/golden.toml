@@ -111,7 +111,7 @@ name = "hmove-rewrite-race"
 path = "missingno-vcs-tests/roms/tia-timing/hmove-rewrite-race_ntsc.a26"
 frames = 60
 shot = [
-    { frame = 60, name = "screen", hash = "c7f3fe88f9149fdb" },
+    { frame = 60, name = "screen", hash = "315dd4d9b33d2b0f", pending = "M7 re-review: stuck-train missile dots widened / swallowed by residue (collision/stuck-drift); M2 hash c7f3fe88f9149fdb" },
 ]
 
 [[program]]
