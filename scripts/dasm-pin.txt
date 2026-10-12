@@ -1,0 +1,8 @@
+# dasm, the assembler for Coconut's own test ROMs (tests/roms). GPL-2.0; a build tool only,
+# nothing of it is linked into Coconut or shipped in a ROM. Release assets from
+# https://github.com/dasm-assembler/dasm/releases/tag/2.20.14.1, SHA-256 pinned.
+# <platform> <asset> <sha256>
+2.20.14.1
+linux-x64 dasm-2.20.14.1-linux-x64.tar.gz c2546d7a3a5c06f2642c8303ce5fb3e747493700f0c14a5b6c14e7719183b262
+win-x64 dasm-2.20.14.1-win-x64.zip c6eddbf66d451c2c924dd7609daffc647e9d302426b00082b7417811bbc172f3
+osx-x64 dasm-2.20.14.1-osx-x64.tar.gz 58ebb7fac917ca0884fe97dc07c2bde6a0247962902b98a8c993c410b6f67340

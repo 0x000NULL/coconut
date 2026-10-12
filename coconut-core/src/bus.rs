@@ -1,0 +1,102 @@
+//! The 2600's bus: 13 address lines and the decode of the Stella Programmer's Guide's memory map.
+//!
+//! | A12 | A9 | A7 | Device |
+//! |---|---|---|---|
+//! | 1 | - | - | cartridge ($1000-$1FFF) |
+//! | 0 | - | 0 | TIA (writes: A5-A0, reads: A3-A0) |
+//! | 0 | 0 | 1 | RIOT RAM (A6-A0) |
+//! | 0 | 1 | 1 | RIOT I/O and timer |
+//!
+//! Every access is one CPU cycle: the device is accessed, then the TIA runs three colour clocks
+//! and the RIOT one cycle. A read while RDY is low (after a WSYNC write) first waits out whole
+//! cycles until the TIA reaches the start of the next line. The TIA drives only D7-D6 on a read;
+//! the other bits keep what was last on the data bus.
+
+use crate::cart::Cart;
+use crate::cpu::CpuBus;
+use crate::riot::Riot;
+use crate::tia::Tia;
+
+#[cfg(feature = "savestate")]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Debug)]
+#[cfg_attr(feature = "savestate", derive(Serialize, Deserialize))]
+pub struct Bus {
+    pub tia: Tia,
+    pub riot: Riot,
+    pub cart: Cart,
+    /// The last value on the data bus.
+    pub data_bus: u8,
+    /// CPU cycles since power-on.
+    pub cycles: u64,
+}
+
+impl Bus {
+    pub fn new(cart: Cart) -> Self {
+        Bus { tia: Tia::new(), riot: Riot::new(), cart, data_bus: 0, cycles: 0 }
+    }
+
+    /// One CPU cycle of time for the TIA and the RIOT.
+    #[inline]
+    fn tick(&mut self) {
+        self.tia.tick();
+        self.riot.tick();
+        self.cycles += 1;
+    }
+}
+
+impl CpuBus for Bus {
+    #[inline]
+    fn read(&mut self, addr: u16) -> u8 {
+        while self.tia.wsync {
+            self.tick();
+        }
+        let a = addr & 0x1FFF;
+        let v = if a & 0x1000 != 0 {
+            self.cart.access(a, self.data_bus, false)
+        } else {
+            let v = if a & 0x80 == 0 {
+                self.tia.read(a) | (self.data_bus & 0x3F)
+            } else if a & 0x200 == 0 {
+                self.riot.ram[(a & 0x7F) as usize]
+            } else {
+                self.riot.read_io(a)
+            };
+            self.cart.access(a, v, false)
+        };
+        self.data_bus = v;
+        self.tick();
+        v
+    }
+
+    #[inline]
+    fn write(&mut self, addr: u16, v: u8) {
+        let a = addr & 0x1FFF;
+        self.data_bus = v;
+        if a & 0x1000 == 0 {
+            if a & 0x80 == 0 {
+                self.tia.write(a, v);
+            } else if a & 0x200 == 0 {
+                self.riot.ram[(a & 0x7F) as usize] = v;
+            } else {
+                self.riot.write_io(a, v);
+            }
+        }
+        self.cart.access(a, v, true);
+        self.tick();
+    }
+
+    fn peek(&self, addr: u16) -> u8 {
+        let a = addr & 0x1FFF;
+        if a & 0x1000 != 0 {
+            self.cart.peek(a)
+        } else if a & 0x80 == 0 {
+            self.tia.read(a)
+        } else if a & 0x200 == 0 {
+            self.riot.ram[(a & 0x7F) as usize]
+        } else {
+            self.riot.peek_io(a)
+        }
+    }
+}

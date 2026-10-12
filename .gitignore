@@ -29,3 +29,4 @@
 .env
 __pycache__/
 /tests/roms/**/build/
+!tests/roms/bin/*.a26

@@ -1,0 +1,4 @@
+# The ROM sources and the MANIFEST are built and hashed on Linux and Windows alike: keep them LF.
+tests/roms/** text eol=lf
+*.a26 binary
+*.sh text eol=lf

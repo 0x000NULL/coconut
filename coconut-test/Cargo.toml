@@ -1,0 +1,29 @@
+[package]
+name = "coconut-test"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Coconut's headless harness for coconut-core: load a cartridge (.a26 or a .zip holding one), run N frames with scripted input, hash and dump the picture, run the 6502 SingleStepTests."
+
+[lib]
+path = "src/lib.rs"
+
+[[bin]]
+name = "coconut-test"
+path = "src/main.rs"
+
+[dependencies]
+coconut-core = { path = "../coconut-core", features = ["savestate"] }
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+xxhash-rust = { version = "0.8", features = ["xxh3"] }
+zip = { version = "8", default-features = false, features = ["deflate-flate2-zlib-rs"] }
+png = "0.18"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+toml = "1"
+
+[dev-dependencies]
+sha1_smol = "1"

@@ -1,0 +1,106 @@
+//! The TIA's colours. A colour register's D7-D4 pick the hue and D3-D1 the luminance (D0 is
+//! unused), so there are 128 colours: palette index = register >> 1.
+//!
+//! The palettes are computed, not copied: the Stella Programmer's Guide says hue 0 is grey and
+//! hues 1-15 are fixed phase delays of the colour burst (1 = gold, the burst's own phase, then
+//! orange, red, purple, blue, turquoise, green, back to light orange), with eight luminance steps
+//! each. Coconut models that as a YUV vector turning a fixed step per hue (see [`ntsc`]); PAL
+//! follows the same idea with its own hue order, and SECAM ignores the hue and shows eight fixed
+//! colours by luminance. The constants are Coconut's own choices; COMPAT "Palettes" records them.
+
+/// Video standards.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[cfg_attr(feature = "savestate", derive(serde::Serialize, serde::Deserialize))]
+pub enum TvType {
+    #[default]
+    Ntsc,
+    Pal,
+    Secam,
+}
+
+/// Luminance 0-7 to Y (0..1).
+fn luma(l: usize) -> f64 {
+    0.03 + l as f64 * (0.90 / 7.0)
+}
+
+/// Y plus a chroma vector at `deg` degrees in the UV plane, as sRGB bytes.
+fn yuv(y: f64, deg: f64, sat: f64) -> [u8; 3] {
+    let (u, v) = (sat * deg.to_radians().cos(), sat * deg.to_radians().sin());
+    let r = y + 1.140 * v;
+    let g = y - 0.395 * u - 0.581 * v;
+    let b = y + 2.032 * u;
+    let c = |x: f64| (x.clamp(0.0, 1.0) * 255.0).round() as u8;
+    [c(r), c(g), c(b)]
+}
+
+/// NTSC: hue 1 sits on the burst (-U, 180 degrees, gold) and each hue after it is 25.7 degrees
+/// later (360 / 14, so hue 15 comes back near hue 1, as the guide's colour table shows).
+pub fn ntsc() -> [[u8; 3]; 128] {
+    let mut p = [[0u8; 3]; 128];
+    for (i, c) in p.iter_mut().enumerate() {
+        let (hue, lum) = (i >> 3, i & 7);
+        *c = if hue == 0 { yuv(luma(lum), 0.0, 0.0) } else { yuv(luma(lum), 180.0 - (hue as f64 - 1.0) * (360.0 / 14.0), 0.21) };
+    }
+    p
+}
+
+/// PAL: hues 0, 1, 14 and 15 are grey; 2-13 step round the circle 30 degrees at a time, starting
+/// at gold.
+pub fn pal() -> [[u8; 3]; 128] {
+    let mut p = [[0u8; 3]; 128];
+    for (i, c) in p.iter_mut().enumerate() {
+        let (hue, lum) = (i >> 3, i & 7);
+        *c = match hue {
+            0 | 1 | 14 | 15 => yuv(luma(lum), 0.0, 0.0),
+            h => yuv(luma(lum), 180.0 - (h as f64 - 2.0) * 30.0, 0.21),
+        };
+    }
+    p
+}
+
+/// SECAM: eight colours by luminance, whatever the hue.
+pub fn secam() -> [[u8; 3]; 128] {
+    const C: [[u8; 3]; 8] = [
+        [0x00, 0x00, 0x00],
+        [0x21, 0x21, 0xFF],
+        [0xF0, 0x3C, 0x79],
+        [0xFF, 0x50, 0xFF],
+        [0x7F, 0xFF, 0x00],
+        [0x7F, 0xFF, 0xFF],
+        [0xFF, 0xFF, 0x3F],
+        [0xFF, 0xFF, 0xFF],
+    ];
+    let mut p = [[0u8; 3]; 128];
+    for (i, c) in p.iter_mut().enumerate() {
+        *c = C[i & 7];
+    }
+    p
+}
+
+/// The palette for a standard.
+pub fn palette(tv: TvType) -> [[u8; 3]; 128] {
+    match tv {
+        TvType::Ntsc => ntsc(),
+        TvType::Pal => pal(),
+        TvType::Secam => secam(),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn greys_and_hue_order() {
+        let p = ntsc();
+        assert_eq!(p[0], [8, 8, 8]);
+        assert!(p[7][0] > 230 && p[7] == [p[7][0]; 3]);
+        // Hue 1 (gold): red and green above blue. Hue 8 (blue): blue on top. Hue 12 (green).
+        let gold = p[1 << 3 | 4];
+        assert!(gold[0] > gold[2] && gold[1] > gold[2]);
+        let blue = p[8 << 3 | 4];
+        assert!(blue[2] > blue[0] && blue[2] > blue[1]);
+        let green = p[12 << 3 | 4];
+        assert!(green[1] > green[0] && green[1] > green[2]);
+    }
+}
