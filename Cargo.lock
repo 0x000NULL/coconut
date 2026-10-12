@@ -293,6 +293,7 @@ name = "coconut-ffi"
 version = "0.1.0"
 dependencies = [
  "coconut-core",
+ "coconut-test",
 ]
 
 [[package]]
