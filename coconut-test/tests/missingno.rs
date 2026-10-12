@@ -10,12 +10,16 @@
 //! `COCONUT_MISSINGNO_ONLY=riot/timer` runs one test (or every test whose name starts with it) and
 //! prints the verdicts; `COCONUT_MISSINGNO_VERBOSE=1` prints every verdict.
 //!
-//! The NTSC builds run here; the verdicts are region-independent (PAL/SECAM builds: M7).
+//! Each test's NTSC, PAL and SECAM builds all run (M7), each under its own standard; the
+//! verdicts are region-independent, so a test passes only when all three builds do.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 
 const RESULT: u16 = 0x80;
+/// The suite's three builds of each test and the standard Coconut runs each under.
+const REGIONS: [(&str, coconut_core::TvType); 3] =
+    [("ntsc", coconut_core::TvType::Ntsc), ("pal", coconut_core::TvType::Pal), ("secam", coconut_core::TvType::Secam)];
 /// Frames a self-test gets to write its verdict.
 const MAX_FRAMES: u32 = 600;
 
@@ -31,11 +35,12 @@ enum Verdict {
     Error(String),
 }
 
-fn run(rom: &Path) -> Verdict {
+fn run(rom: &Path, tv: coconut_core::TvType) -> Verdict {
     let mut a = match coconut_test::open(rom) {
         Ok(a) => a,
         Err(e) => return Verdict::Error(format!("{e:#}")),
     };
+    a.set_tv(tv);
     let ram = |a: &coconut_core::Atari, addr: u16| a.bus.riot.ram[(addr & 0x7F) as usize];
     for _ in 0..MAX_FRAMES {
         a.run_frame();
@@ -102,7 +107,22 @@ fn missingno_self_tests() {
         if only.as_ref().is_some_and(|o| !t.starts_with(o.as_str())) {
             continue;
         }
-        let v = run(&root.join("roms").join(format!("{t}_ntsc.a26")));
+        // Every build: NTSC, PAL and SECAM. A test passes when all three do; the first region
+        // that does not gives the verdict.
+        let v = REGIONS
+            .iter()
+            .map(|&(suffix, tv)| (suffix, run(&root.join("roms").join(format!("{t}_{suffix}.a26")), tv)))
+            .find(|(_, v)| !matches!(v, Verdict::Pass))
+            .map_or(Verdict::Pass, |(suffix, v)| match v {
+                Verdict::Error(e) => Verdict::Error(format!("{suffix}: {e}")),
+                Verdict::Timeout => Verdict::Error(format!("{suffix}: no verdict in {MAX_FRAMES} frames")),
+                v => {
+                    if verbose {
+                        println!("  ({t}: first failing build {suffix})");
+                    }
+                    v
+                }
+            });
         let status = table.status.get(t);
         if verbose {
             println!("{t}: {} (table: {})", describe(&v), status.map_or("missing", |s| s.as_str()));
