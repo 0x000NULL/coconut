@@ -5,7 +5,7 @@ edition.workspace = true
 license.workspace = true
 authors.workspace = true
 rust-version.workspace = true
-description = "Coconut, the desktop player for coconut-core: one 4:3 picture, library, save slots, input, console switches, bench (on the fruit-basket crates)."
+description = "Coconut, the desktop player for coconut-core: one 4:3 picture, library, save slots, input, console switches, bench (pure Rust: minifb + cpal + gilrs, on the fruit-basket crates)."
 
 [[bin]]
 name = "coconut"
@@ -17,11 +17,22 @@ basket-ui = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.6.0" 
 coconut-core = { path = "../coconut-core", features = ["savestate"] }
 coconut-test = { path = "../coconut-test" }
 anyhow = "1"
+chrono = "0.4"
 clap = { version = "4", features = ["derive"] }
+minifb = "0.29"
+gilrs = "0.11"
+tiny-skia = "0.12"
+dirs = "7"
+toml = "1"
+serde = { version = "1", features = ["derive"] }
+png = "0.18"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging"] }
 
 [dev-dependencies]
+zip = { version = "8", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 basket-ui = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.6.0", features = ["testing"] }
-png = "0.18"
 
 [build-dependencies]
 basket-build = { git = "https://github.com/0x000NULL/fruit-basket", tag = "v0.6.0" }

@@ -8,8 +8,13 @@ Work in progress; see `PROGRESS.md`. Compatibility is in `docs/COMPAT.md`, and t
 is written from are in `docs/CLEAN-ROOM.md`.
 
 ```
+cargo run --profile dist -p coconut-frontend -- game.a26        # play (or no argument: the library)
 cargo run --release -p coconut-frontend -- --headless --frames 60 --dump out.png game.a26
 ```
+
+Keys: arrows = joystick, X or Z = fire, Enter = GAME RESET, Right Shift = GAME SELECT, Q / W =
+the left / right difficulty switch, F8 = TV TYPE, Esc = pause (the pause panel has every console
+switch), F5 / F7 = save / load state. Gamepads work too; everything is rebindable in Settings.
 
 MIT licensed. Atari and Atari 2600 are trademarks of their owners; Coconut is not affiliated with
 them.

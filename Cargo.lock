@@ -303,10 +303,19 @@ dependencies = [
  "basket-app",
  "basket-build",
  "basket-ui",
+ "chrono",
  "clap",
  "coconut-core",
  "coconut-test",
+ "dirs",
+ "gilrs",
+ "minifb",
  "png",
+ "serde",
+ "tiny-skia",
+ "toml",
+ "windows-sys",
+ "zip",
 ]
 
 [[package]]

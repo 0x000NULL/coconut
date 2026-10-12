@@ -250,8 +250,12 @@ pub struct Tia {
     pf_cell: bool,
     /// Collision latches (`CX_*` bits).
     collisions: u16,
-    /// The frame being drawn and the last finished one: palette indices, `WIDTH` a line. Both
-    /// are in a save state, so a loaded state shows its own picture (and finishes its frame).
+    /// The frame being drawn and the last finished one: palette indices, `WIDTH` a line. A save
+    /// state keeps the finished one (a loaded state shows its own picture) but not the one being
+    /// drawn: states are taken between frames, where it holds the frame before last and is about
+    /// to be drawn over line by line (and in a state it would double the size and every rewind
+    /// delta, the buffers swapping each frame).
+    #[cfg_attr(feature = "savestate", serde(skip, default = "blank_frame"))]
     back: Vec<u8>,
     front: Vec<u8>,
     /// Lines in `front`.

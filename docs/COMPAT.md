@@ -22,6 +22,9 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | Bankswitch detection (sizes, signatures, Superchip) | coconut-core `cart::detect::tests` | PASS |
 | hello.a26 reaches its first VSYNC; 262-line frames | coconut-test/tests/own_roms.rs | PASS |
 | `coconut --headless` end to end | coconut-frontend/tests/headless.rs | PASS |
+| Save states round-trip (frames after a load repeat the frames after the save; the state bytes match again) | coconut-test/tests/savestate.rs | PASS: hello always; Pitfall! (4K), Solaris (F6), Kaboom! (2K) with COCONUT_ROMS |
+| Pitfall! through the frontend: its input mask reaches the reviewed `running` checkpoint, and a slot file round-trips | coconut-frontend `app::tests::pitfall_plays_with_the_joystick_and_a_slot_round_trips` (COCONUT_ROMS) | PASS |
+| Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders) | coconut-frontend unit tests | PASS (105) |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 16 pinned, PASS; 12 held `pending = "M7: ..."` (below) |
 | Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 10 pinned, PASS |
 
@@ -91,6 +94,17 @@ Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed 
 - Collisions latch whenever VBLANK is off, HBLANK included. The playfield is latched per 4-clock
   cell. RSYNC: HBLANK starts in the cycle's last clock; the line restarts at its end.
 - TIA writes land at the end of the CPU cycle; reads drive only D7-D6 (collisions) or D7 (inputs).
+
+## The picture
+
+The core's frame runs from one VSYNC to the next (262 lines on NTSC, VBLANK and overscan
+included); goldens hash all of it. The frontend shows a fixed window anchored at the VSYNC, so a
+game with an odd line count keeps a steady picture: NTSC lines 33-238 (206 lines: the Stella
+guide's 192 picture lines start 40 lines after the VSYNC, so seven lines of margin each side),
+PAL/SECAM lines 37-286 (250, provisional until M7). Shown at 4:3, the 160 columns by 206 lines
+are the documented pixel aspect: a TIA pixel is one colour clock (3.58 MHz) wide, 12/7 of a
+line's height. The exit titles' picture lines all fall in the NTSC window (39-237) except Space
+Invaders' ground strip, drawn on to line 259, whose lower part a TV's overscan would hide too.
 
 ## Own test ROMs (tests/roms, MIT)
 
