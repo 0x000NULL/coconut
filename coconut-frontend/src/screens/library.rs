@@ -1322,7 +1322,7 @@ mod tests {
             code: code.into(),
             version: 0,
             save: crate::glue::save_kind(),
-            rom_len: 256 * 1024,
+            rom_len: 4096,
             unreadable: None,
         }
     }
@@ -1641,6 +1641,14 @@ mod tests {
             .map(|(t, sub, c)| {
                 let mut e = entry(&dir, t, c);
                 e.subtitle = sub.to_string();
+                // the exit carts' own image sizes (Pitfall II: 8 KB of program, 2 KB of graphics and
+                // 255 bytes of DPC tables)
+                e.rom_len = match *c {
+                    "2K" => 2048,
+                    "F6" => 16384,
+                    "DPC" => 10495,
+                    _ => 4096,
+                };
                 e.path = dir.join(format!("{t} ({}).a26", sub.replace(" · ", ") (")));
                 e
             })
