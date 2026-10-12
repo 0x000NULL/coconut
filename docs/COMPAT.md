@@ -325,8 +325,12 @@ don't show (only line 233 does).
 Every exit title is a USA NTSC cartridge. The compat test checks each one's sha1, detected scheme,
 detected standard (`host::probe_standard`: NTSC for all seven) and paddle mode (Kaboom! only). No
 title has a sha1 override or a per-game hack. Speed is `scripts/bench-m8.sh` on the development PC under
-`--profile dist`, best of two (the gate is p99 <= 16.7 ms and 59.92 fps; the A18 Pro run is
-pending). "Hand-play" is what the v1.0 hand-play pass checks.
+`--profile dist`, best of two (the gate is p99 <= 16.7 ms and 59.92 fps). "Hand-play" is what
+the v1.0 hand-play pass checks.
+
+The M8 speed gate on the A18 Pro (2026-10-12, a7ea18e): PASSED, 7 of 7 rows, best of
+two under dist, every hash matching. p99: Pitfall! 7.46 ms, Pitfall II 10.16, Adventure 6.01,
+Space Invaders 10.78 (the worst row, 305 fps), River Raid 9.00, Kaboom! 7.96, Solaris 3.73.
 
 | Title | sha1 | Scheme | Controls | Checked headless | Speed (p99, fps) | Known differences | Hand-play |
 |---|---|---|---|---|---|---|---|
