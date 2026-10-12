@@ -21,9 +21,20 @@ struct Title {
     sha1: String,
     /// The bankswitching scheme detection must pick.
     scheme: String,
+    /// The standard `host::probe_standard` must pick ("NTSC" or "PAL").
+    #[serde(default = "ntsc")]
+    tv: String,
+    /// Whether the run must turn the hosts' paddle mode on (`host::PADDLE_POLLS` pot reads in a
+    /// frame) or must not.
+    #[serde(default)]
+    paddles: bool,
     input: Option<String>,
     frames: u32,
     shot: Vec<Shot>,
+}
+
+fn ntsc() -> String {
+    "NTSC".into()
 }
 
 #[derive(serde::Deserialize)]
@@ -63,11 +74,19 @@ fn compat_titles() {
         assert!(manifest.lines().any(|l| l.starts_with(&t.sha1)), "{}: sha1 not in COCONUT_ROMS/MANIFEST", t.file);
         let mut a = coconut_core::Atari::from_image(&image).unwrap_or_else(|e| panic!("{}: {e}", t.file));
         assert_eq!(a.bus.cart.scheme.name(), t.scheme, "{}: detected scheme", t.name);
+        let tv = match coconut_core::host::probe_standard(&a) {
+            coconut_core::TvType::Ntsc => "NTSC",
+            _ => "PAL",
+        };
+        assert_eq!(tv, t.tv, "{}: detected standard", t.name);
+        let mut paddles = false;
         let script = match &t.input {
             Some(i) => InputScript::load(&root.join("tests/inputs").join(i)).unwrap(),
             None => InputScript::default(),
         };
         coconut_test::run_with_input(&mut a, &script, t.frames, |f, a| {
+            paddles |= a.bus.pot_reads >= coconut_core::host::PADDLE_POLLS;
+            a.bus.pot_reads = 0;
             for s in t.shot.iter().filter(|s| s.frame == f) {
                 let got = format!("{:016x}", coconut_test::frame_hash(a));
                 if record {
@@ -93,6 +112,7 @@ fn compat_titles() {
             }
         })
         .unwrap();
+        assert_eq!(paddles, t.paddles, "{}: paddle mode", t.name);
     }
     println!("compat: {checked} shots checked, {pending} pending review, {} failing", failures.len());
     assert!(failures.is_empty(), "compat mismatches:\n  {}", failures.join("\n  "));

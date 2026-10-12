@@ -1,9 +1,10 @@
 # Commercial-title checkpoints, run by coconut-test/tests/compat.rs from COCONUT_ROMS (read only;
-# skipped when unset). Every image is sha1-checked against `sha1` and COCONUT_ROMS/MANIFEST, and
-# its detected bankswitching scheme against `scheme`. Shots are xxh3 frame hashes after scripted
-# input (tests/inputs/), pinned only after the PNGs have been reviewed; the PNGs are
-# never committed (game art). COCONUT_COMPAT_RECORD=1 writes them to target/compat/.
-# `pending = "..."` marks a shot not yet reviewed (printed, not checked).
+# skipped when unset). Every image is sha1-checked against `sha1` and COCONUT_ROMS/MANIFEST, its
+# detected bankswitching scheme against `scheme`, its standard (host::probe_standard) against `tv`
+# (default NTSC) and the hosts' paddle mode against `paddles` (default false). Shots are xxh3
+# frame hashes after scripted input (tests/inputs/), pinned only after the reviewer has
+# reviewed the PNGs; the PNGs are never committed (game art). COCONUT_COMPAT_RECORD=1 writes them
+# to target/compat/. `pending = "..."` marks a shot not yet reviewed (printed, not checked).
 
 [[title]]
 name = "pitfall"
@@ -67,6 +68,7 @@ name = "kaboom"
 file = "Kaboom! (USA).a26"
 sha1 = "40d4df4f8e4a69a299ae7678c17e72bedeb70105"
 scheme = "2K"
+paddles = true
 frames = 300
 shot = [
     { frame = 300, name = "title", hash = "d7deb60043cabc0a" },
@@ -77,6 +79,7 @@ name = "kaboom-paddle"
 file = "Kaboom! (USA).a26"
 sha1 = "40d4df4f8e4a69a299ae7678c17e72bedeb70105"
 scheme = "2K"
+paddles = true
 input = "kaboom-paddle.toml"
 frames = 400
 shot = [
@@ -97,4 +100,30 @@ shot = [
     { frame = 400, name = "running", hash = "6507285f7423b1c8" },
     { frame = 600, name = "bat", hash = "0662f1da7b6e37a2" },
     { frame = 800, name = "river", hash = "a60b1fd5b3d1da1e" },
+]
+
+[[title]]
+name = "river-raid-play"
+file = "River Raid (USA).a26"
+sha1 = "40329780402f8247f294fe884ffc56cc3da0c62d"
+scheme = "4K"
+input = "listen-riverraid.toml"
+frames = 1500
+shot = [
+    { frame = 300, name = "flying", pending = "M8 review" },
+    { frame = 700, name = "faster", pending = "M8 review" },
+    { frame = 1500, name = "later", pending = "M8 review" },
+]
+
+[[title]]
+name = "solaris-play"
+file = "Solaris (USA).a26"
+sha1 = "33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf"
+scheme = "F6"
+input = "solaris-play.toml"
+frames = 1500
+shot = [
+    { frame = 300, name = "start", pending = "M8 review" },
+    { frame = 800, name = "flying", pending = "M8 review" },
+    { frame = 1500, name = "later", pending = "M8 review" },
 ]

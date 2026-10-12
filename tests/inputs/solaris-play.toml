@@ -1,0 +1,31 @@
+# Solaris: GAME RESET at 120, then fly: thrust (UP) and fire in bursts, weaving left and right.
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["UP"]
+frames = 1300
+
+[[step]]
+at = 220
+buttons = ["FIRE"]
+frames = 4
+every = 16
+until = 1500
+
+[[step]]
+at = 300
+buttons = ["LEFT"]
+frames = 40
+every = 160
+until = 1500
+
+[[step]]
+at = 380
+buttons = ["RIGHT"]
+frames = 40
+every = 160
+until = 1500
