@@ -80,9 +80,9 @@ scheme = "2K"
 input = "kaboom-paddle.toml"
 frames = 400
 shot = [
-    { frame = 180, name = "right", pending = "M5: awaiting review" },
-    { frame = 260, name = "left", pending = "M5: awaiting review" },
-    { frame = 400, name = "centre", pending = "M5: awaiting review" },
+    { frame = 180, name = "right", hash = "758dde8d9c85cc2e" },
+    { frame = 260, name = "left", hash = "115fa127818701d5" },
+    { frame = 400, name = "centre", hash = "15d5f99342e07a4c" },
 ]
 
 [[title]]
@@ -93,8 +93,8 @@ scheme = "DPC"
 input = "pitfall2-run.toml"
 frames = 800
 shot = [
-    { frame = 150, name = "start", pending = "M5: awaiting review" },
-    { frame = 400, name = "running", pending = "M5: awaiting review" },
-    { frame = 600, name = "bat", pending = "M5: awaiting review" },
-    { frame = 800, name = "river", pending = "M5: awaiting review" },
+    { frame = 150, name = "start", hash = "b18670eef10aa991" },
+    { frame = 400, name = "running", hash = "6507285f7423b1c8" },
+    { frame = 600, name = "bat", hash = "0662f1da7b6e37a2" },
+    { frame = 800, name = "river", hash = "a60b1fd5b3d1da1e" },
 ]
