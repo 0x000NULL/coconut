@@ -518,6 +518,42 @@ impl Tia {
         self.objects[o] = ob;
     }
 
+    /// Whether player `o`'s pattern scan takes the second advance of a merged pulse that met its
+    /// clock at counter phase `phase` (the counter mod 4 before the clock), by the scan's state
+    /// after the clock (missingno-vcs-tests merge-delivery*, COMPAT "TIA model"):
+    /// - still in the start decode: taken, unless it would finish the decode and so skip the
+    ///   first pattern bit (the first bit is never skipped);
+    /// - on the first pattern bit: taken at any phase;
+    /// - counting: taken only at phase 1, the phase the scan's own stepping derives from.
+    fn merged_advance(&self, o: usize, phase: u8) -> bool {
+        let ob = &self.objects[o];
+        if ob.pipe > 0 {
+            return ob.pipe >= 2;
+        }
+        match ob.scan {
+            IDLE => false,
+            0 => true,
+            _ => phase == 1,
+        }
+    }
+
+    /// One extra step of player `o`'s pattern scan (or its start decode).
+    fn advance_scan(&mut self, o: usize) {
+        let len = self.draw_len(o);
+        let ob = &mut self.objects[o];
+        if ob.pipe > 0 {
+            ob.pipe -= 1;
+            if ob.pipe == 0 {
+                ob.scan = 0;
+            }
+        } else if ob.scan != IDLE {
+            ob.scan += 1;
+            if ob.scan >= len {
+                ob.scan = IDLE;
+            }
+        }
+    }
+
     /// Whether object `o` lights its pixel now.
     #[inline]
     fn lit(&self, o: usize) -> bool {
@@ -621,10 +657,17 @@ impl Tia {
         } else {
             [false; 5]
         };
+        let mut second = [false; 2];
         for (o, &p) in pulse.iter().enumerate() {
-            // A pulse in the visible span merges with the object's own clock.
+            // A pulse in the visible span merges with the object's own clock: the counter moves
+            // once, and a player's pattern scan may take the merged pulse's second advance
+            // (`merged_advance`), applied after this clock's pixel.
             if !self.hblank || p {
+                let phase = self.objects[o].counter % 4;
                 self.motion_clock(o);
+                if p && !self.hblank && o <= P1 {
+                    second[o] = self.merged_advance(o, phase);
+                }
             }
         }
         // RESMPx: while set, the missile is kept at its player's position (planted when the
@@ -677,6 +720,11 @@ impl Tia {
                 self.back[line * WIDTH + x as usize] = c;
             }
         }
+        for (o, &take) in second.iter().enumerate() {
+            if take {
+                self.advance_scan(o);
+            }
+        }
         if h.is_multiple_of(crate::audio::AUDIO_CLOCK_EVERY) {
             self.audio.clock();
         }
@@ -721,7 +769,13 @@ impl Tia {
 
     /// Schedules a reset strobe written at the current clock for object `o`.
     fn reset(&mut self, o: usize) {
+        // The strobe's level spans the clock before the write lands: a start decode fired then
+        // is suppressed too (missingno-vcs-tests merge-delivery leg 3).
+        let delay = self.start_delay(o);
         let ob = &mut self.objects[o];
+        if o != BL && ob.pipe == delay && ob.scan == IDLE {
+            ob.pipe = 0;
+        }
         ob.planting = true;
         ob.plant_at = self.clock + 2;
         ob.strobe_end = self.clock + 3;
