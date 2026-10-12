@@ -28,7 +28,7 @@ use std::cell::Cell;
 use std::collections::VecDeque;
 use std::panic::{AssertUnwindSafe, catch_unwind};
 
-use coconut_core::{Atari, Switches, host, joy};
+use coconut_core::{Atari, Switches, TvType, host, joy};
 
 pub const ABI_VERSION: u32 = 1;
 /// The minor CORE-ABI version Coconut implements (v1.3).
@@ -41,14 +41,19 @@ pub const SAMPLE_RATE: u32 = 48_000;
 pub const AUDIO_CAP: usize = SAMPLE_RATE as usize / 5;
 /// Width of every frame (the TIA's 160 pixels).
 pub const FRAME_W: u32 = coconut_core::tia::WIDTH as u32;
-/// The picture's lines: NTSC 206 (`host::visible`); PAL and SECAM 250 arrive with M7.
+/// The picture's lines (`host::visible`): NTSC 206, PAL 250.
 pub const FRAME_H_NTSC: u32 = 206;
+pub const FRAME_H_PAL: u32 = 250;
 /// The largest frame, RGBA (a 250-line PAL picture).
 pub const MAX_FRAME_BYTES: usize = (FRAME_W * 250 * 4) as usize;
 /// The CPU clock (3579545 / 3 Hz) over 262 lines of 76 cycles, reduced: about 59.923 Hz.
 pub const FPS_NTSC: (u32, u32) = (3_579_545, 59_736);
 /// 160 columns at 103/60 of a line's height fill 4:3 over 206 lines.
 pub const TV_PAR_NTSC: (u32, u32) = (103, 60);
+/// The PAL CPU clock (3546894 / 3 Hz) over 312 lines of 76 cycles, reduced: about 49.861 Hz.
+pub const FPS_PAL: (u32, u32) = (45_473, 912);
+/// 160 columns at 25/12 of a line's height fill 4:3 over 250 lines.
+pub const TV_PAR_PAL: (u32, u32) = (25, 12);
 /// Coconut's state format: magic, version, the cartridge's identity, then the machine.
 pub const STATE_MAGIC: [u8; 4] = *b"CCNT";
 pub const STATE_VERSION: u32 = host::STATE_VERSION;
@@ -328,18 +333,28 @@ impl FbCore {
         self.convert_frame();
     }
 
+    /// The standard's picture height, frame rate and pixel aspect (fixed at create).
+    fn standard(&self) -> (u32, (u32, u32), (u32, u32)) {
+        match self.atari.tv {
+            TvType::Ntsc => (FRAME_H_NTSC, FPS_NTSC, TV_PAR_NTSC),
+            TvType::Pal | TvType::Secam => (FRAME_H_PAL, FPS_PAL, TV_PAR_PAL),
+        }
+    }
+
     fn info(&self) -> FbInfo {
-        FbInfo { width: FRAME_W, height: FRAME_H_NTSC, fps_num: FPS_NTSC.0, fps_den: FPS_NTSC.1, sample_rate: SAMPLE_RATE, ports: 2 }
+        let (h, (fps_num, fps_den), _) = self.standard();
+        FbInfo { width: FRAME_W, height: h, fps_num, fps_den, sample_rate: SAMPLE_RATE, ports: 2 }
     }
 
     fn display(&self) -> FbDisplay {
+        let (h, _, (par_num, par_den)) = self.standard();
         FbDisplay {
             base_width: FRAME_W,
-            base_height: FRAME_H_NTSC,
+            base_height: h,
             max_width: FRAME_W,
-            max_height: FRAME_H_NTSC,
-            tv_par_num: TV_PAR_NTSC.0,
-            tv_par_den: TV_PAR_NTSC.1,
+            max_height: h,
+            tv_par_num: par_num,
+            tv_par_den: par_den,
             flags: FB_DISPLAY_ASPECT_4_3,
         }
     }
@@ -436,7 +451,8 @@ pub extern "C" fn fb_coconut_abi_minor() -> u32 {
 }
 
 /// Create a core from a cartridge image in memory (.a26 bytes; unzipping is the app's job). The
-/// bankswitching scheme is detected from the size and signatures; NTSC. `bios` is ignored (the
+/// bankswitching scheme is detected from the size and signatures, and the standard (NTSC or PAL)
+/// from the frames the game draws (`host::probe_standard`). `bios` is ignored (the
 /// 2600 has none); pass NULL/0. An image no scheme fits, or one whose reset vector points
 /// outside the cartridge, is `FB_ERR_ROM`.
 #[unsafe(no_mangle)]
@@ -449,8 +465,13 @@ pub unsafe extern "C" fn fb_coconut_create(
 ) -> *mut FbCore {
     let Some(rom) = (unsafe { bytes(rom, rom_len) }) else { return give(None, FbStatus::ErrArg, out) };
     let core = catch_unwind(|| {
-        let atari = Atari::from_image(rom).ok()?;
-        bootable(&atari).then(|| FbCore::new(atari, rom.to_vec()))
+        let mut atari = Atari::from_image(rom).ok()?;
+        if !bootable(&atari) {
+            return None;
+        }
+        // NTSC or PAL by the frames the game draws, fixed for the core's lifetime.
+        atari.set_tv(host::probe_standard(&atari));
+        Some(FbCore::new(atari, rom.to_vec()))
     });
     give(core.ok().flatten(), FbStatus::ErrRom, out)
 }
@@ -462,20 +483,21 @@ pub unsafe extern "C" fn fb_coconut_destroy(core: *mut FbCore) {
     }
 }
 
-/// 160 x 206, 3579545/59736 fps (about 59.923), 48 kHz, two ports.
+/// NTSC 160 x 206 at 3579545/59736 fps (about 59.923); PAL 160 x 250 at 45473/912 (about
+/// 49.861); 48 kHz, two ports.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fb_coconut_info(core: *const FbCore) -> FbInfo {
     unsafe { with_ref(core, FbInfo::default(), FbCore::info) }
 }
 
-/// v1.1. Constant: base and max 160 x 206, pixel aspect 103/60, always 4:3
+/// v1.1. Constant: base and max 160 x 206 (PAL 250), pixel aspect 103/60 (PAL 25/12), always 4:3
 /// (`FB_DISPLAY_ASPECT_4_3`).
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fb_coconut_display(core: *const FbCore) -> FbDisplay {
     unsafe { with_ref(core, FbDisplay::default(), FbCore::display) }
 }
 
-/// v1.1. The frame `fb_coconut_framebuffer` holds (160 x 206); a NULL or poisoned core writes
+/// v1.1. The frame `fb_coconut_framebuffer` holds (160 x 206, PAL 250); a NULL or poisoned core writes
 /// 0 x 0. NULL pointers are skipped.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn fb_coconut_frame_size(core: *const FbCore, width: *mut u32, height: *mut u32) {
@@ -627,7 +649,6 @@ pub unsafe extern "C" fn fb_coconut_buffer_free(ptr: *mut u8, len: usize) {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use coconut_core::TvType;
 
     #[test]
     fn layouts_match_core_abi() {
@@ -637,6 +658,14 @@ mod tests {
         assert_eq!(size_of::<FbStatus>(), 4);
         assert_eq!(FbDisplayFlags::DisplayVariableSize as u32, 1);
         assert_eq!(FB_DISPLAY_ASPECT_4_3, 1 << 1);
+    }
+
+    #[test]
+    fn pal_fps_and_aspect() {
+        // 3546894 / 3 Hz over 312 lines of 76 cycles
+        assert_eq!(FPS_PAL.0 as u64 * 3 * 312 * 76, FPS_PAL.1 as u64 * 3_546_894);
+        assert_eq!(FRAME_W * TV_PAR_PAL.0 * 3, FRAME_H_PAL * TV_PAR_PAL.1 * 4);
+        assert_eq!(host::visible(TvType::Pal).1 as u32, FRAME_H_PAL);
     }
 
     #[test]

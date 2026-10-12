@@ -6,8 +6,9 @@
 //!   then turns a knob from a stick or the d-pad ([`turn_knob`]) and hands it to
 //!   [`crate::Atari::set_paddle`].
 //! - The save-state version both hosts stamp on a state ([`STATE_VERSION`]).
+//! - The video standard a cartridge was made for ([`probe_standard`]).
 
-use crate::{PADDLE_MAX, TvType};
+use crate::{Atari, PADDLE_MAX, TvType};
 
 /// coconut-core's save-state format. `Atari::save_state` is bincode of the machine with no
 /// version field of its own, so a host's state header carries this number: raise it whenever
@@ -20,6 +21,28 @@ pub fn visible(tv: TvType) -> (usize, usize) {
         TvType::Ntsc => (33, 206),
         TvType::Pal | TvType::Secam => (37, 250),
     }
+}
+
+/// Frames [`probe_standard`] runs.
+pub const PROBE_FRAMES: usize = 120;
+/// A game drawing at least this many lines a frame is PAL (or SECAM): NTSC frames are about 262
+/// lines, PAL and SECAM about 312.
+pub const PAL_LINES: u32 = 290;
+
+/// The standard `atari`'s cartridge was made for, from the frames it draws: a copy of the machine
+/// runs [`PROBE_FRAMES`] frames with no input, and the median line count decides (at least
+/// [`PAL_LINES`]: PAL). SECAM draws PAL's frame and cannot be told from it; a host offers it as a
+/// setting.
+pub fn probe_standard(atari: &Atari) -> TvType {
+    let mut a = atari.clone();
+    let mut lines: Vec<u32> = (0..PROBE_FRAMES)
+        .map(|_| {
+            a.run_frame();
+            a.frame_size().1
+        })
+        .collect();
+    lines.sort_unstable();
+    if lines[lines.len() / 2] >= PAL_LINES { TvType::Pal } else { TvType::Ntsc }
 }
 
 /// INPT0-3 reads in one frame (`bus.pot_reads`) that mark a paddle game: a paddle kernel reads

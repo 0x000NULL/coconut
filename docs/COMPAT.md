@@ -114,8 +114,8 @@ Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed 
 
 ## The picture
 
-The apps (coconut-ffi) get the same fixed window as the desktop, 160 x 206 NTSC (PAL / SECAM
-160 x 250 from M7, fixed at create), not each frame's own height as first specified: games
+The apps (coconut-ffi) get the same fixed window as the desktop, 160 x 206 NTSC or 160 x 250 PAL
+(fixed at create), not each frame's own height as first specified: games
 choose their line counts and some change them between screens, so the whole frame would show
 VBLANK and jump in size. Approved at M6 (docs/ffi-v1.3.md).
 
@@ -245,6 +245,11 @@ SECAM (M7): the hue is ignored; luminance picks one of eight colours in the orde
 hardware write-ups give (black, blue, red, magenta, green, cyan, yellow, white), computed as
 full primaries: luminance bit 0 is blue, bit 1 red, bit 2 green. This replaces an M0 table whose
 values had no recorded source (CLEAN-ROOM "Exposures").
+
+Both hosts pick NTSC or PAL by the frames a game draws (`host::probe_standard`: a copy of the
+machine runs 120 frames with no input; a median of 290 lines or more is PAL), which sets the
+palette, the visible window (lines 37-286 for PAL) and the pace. SECAM cannot be told from PAL by
+the picture; it is not offered yet (no exit title is SECAM).
 
 `coconut-test --tv pal|secam` renders a build under its standard; the missingno self-tests run
 their PAL and SECAM builds under PAL and SECAM.

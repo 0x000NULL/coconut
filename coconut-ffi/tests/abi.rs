@@ -224,6 +224,28 @@ fn the_console_switches_ride_the_mask() {
     }
 }
 
+/// A PAL cartridge (missingno's PAL build of harness/sanity, from COCONUT_TESTS_DIR): the core
+/// picks PAL at create and keeps it.
+#[test]
+fn a_pal_cartridge_gets_the_pal_picture() {
+    let Some(rom) = coconut_test::tests_dir().map(|d| d.join("missingno-vcs-tests/roms/harness/sanity_pal.a26")).filter(|p| p.is_file()) else {
+        eprintln!("skipped: COCONUT_TESTS_DIR unset");
+        return;
+    };
+    let image = std::fs::read(rom).unwrap();
+    let (c, st) = create(&image);
+    assert_eq!(st, FbStatus::Ok);
+    let i = unsafe { fb_coconut_info(c) };
+    assert_eq!((i.width, i.height, i.fps_num, i.fps_den), (160, 250, 45_473, 912));
+    let d = unsafe { fb_coconut_display(c) };
+    assert_eq!((d.base_height, d.max_height, d.tv_par_num, d.tv_par_den), (250, 250, 25, 12));
+    run(c, 10);
+    assert_eq!(frame(c).len(), 160 * 250 * 4);
+    assert_eq!(unsafe { fb_coconut_reset(c) }, FbStatus::Ok);
+    assert_eq!(unsafe { fb_coconut_info(c) }.height, 250, "a reset keeps the standard");
+    unsafe { fb_coconut_destroy(c) };
+}
+
 /// Kaboom! (COCONUT_ROMS, read only): its polling turns paddle mode on; the axis and the d-pad
 /// turn the knob; fire is the paddle button; the buckets follow.
 #[test]

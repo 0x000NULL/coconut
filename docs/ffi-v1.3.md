@@ -15,10 +15,10 @@ exports.
 
 | Call | Coconut |
 |---|---|
-| `fb_coconut_create(rom, len, bios, bios_len, out)` | A cartridge image (`.a26` bytes; unzipping is the app's). The bankswitching scheme is detected from the size and signatures (COMPAT "Bankswitching"); NTSC. `bios` is ignored (the 2600 has none); pass NULL/0. An image no scheme fits, or whose reset vector (in the power-on bank) points outside the cartridge, is `FB_ERR_ROM` (so 4096 zero bytes are refused) |
-| `FbInfo` | `width 160, height 206`; `fps_num 3579545, fps_den 59736` (the CPU clock 3579545/3 Hz over 262 lines of 76 cycles; about 59.923 Hz); `sample_rate 48000`; `ports 2` |
-| `FbDisplay` | base = max = 160 x 206, `tv_par` 103/60 (160 columns at 103/60 of a line's height are 4:3 over 206 lines), flags `FB_DISPLAY_ASPECT_4_3` (no `VARIABLE_SIZE`) |
-| `fb_coconut_frame_size` | always 160 x 206 |
+| `fb_coconut_create(rom, len, bios, bios_len, out)` | A cartridge image (`.a26` bytes; unzipping is the app's). The bankswitching scheme is detected from the size and signatures (COMPAT "Bankswitching"); the standard, NTSC or PAL, from the frames the game draws (`host::probe_standard`: a copy runs 120 frames, a median of 290 lines or more is PAL), fixed for the core's lifetime. `bios` is ignored (the 2600 has none); pass NULL/0. An image no scheme fits, or whose reset vector (in the power-on bank) points outside the cartridge, is `FB_ERR_ROM` (so 4096 zero bytes are refused) |
+| `FbInfo` | NTSC: `width 160, height 206`; `fps_num 3579545, fps_den 59736` (the CPU clock 3579545/3 Hz over 262 lines of 76 cycles; about 59.923 Hz). PAL: `height 250`; `fps 45473/912` (3546894/3 Hz over 312 lines of 76 cycles; about 49.861 Hz). `sample_rate 48000`; `ports 2` |
+| `FbDisplay` | base = max = 160 x 206, `tv_par` 103/60 (160 columns at 103/60 of a line's height are 4:3 over 206 lines); PAL 160 x 250, `tv_par` 25/12; flags `FB_DISPLAY_ASPECT_4_3` (no `VARIABLE_SIZE`) |
+| `fb_coconut_frame_size` | always 160 x 206 (PAL 160 x 250) |
 | `fb_coconut_framebuffer` | the lines a television shows: lines 33-238 of each frame counted from VSYNC (`coconut_core::host::visible`), RGBA8888, A = 255, black below a short frame. Exactly the desktop frontend's window |
 | `audio_read` | 48 kHz stereo (the TIA's two channels mixed, both sides alike), resampled from its 31.4 kHz audio clock (box filter, 20 Hz DC block); ring of 200 ms |
 | input mask | below |
@@ -31,8 +31,10 @@ by when it strobes VSYNC: about 262 NTSC, but anything from about 250 to 280 hap
 games change it between screens. Handing the app the whole frame would put VBLANK's black
 lines in the picture and make it jump whenever the count changes. A television shows a fixed
 part of the frame instead, and so does the desktop frontend. The apps get the same window,
-always 4:3, at a size that never changes. PAL and SECAM (M7) will be 160 x 250 with their own
-`tv_par`, chosen at create and fixed for the core's lifetime, as Fig's region is.
+always 4:3, at a size that never changes. PAL is 160 x 250 with its own `tv_par` (M7), chosen
+at create and fixed for the core's lifetime, as Fig's region is. SECAM draws PAL's frame and
+cannot be told from it by the picture; the FFI offers no SECAM (no SECAM cartridge is an exit
+title), and a SECAM cartridge plays with the PAL palette.
 
 ## The input mask
 

@@ -115,7 +115,9 @@ impl Console {
     /// Opens a cartridge image (.a26, .bin, or a .zip holding one) and powers on.
     pub fn open(rom: &Path) -> Result<Console> {
         let image = coconut_test::load_rom(rom)?;
-        let atari = Atari::from_image(&image).map_err(|e| anyhow::anyhow!("{}: {e}", rom.display()))?;
+        let mut atari = Atari::from_image(&image).map_err(|e| anyhow::anyhow!("{}: {e}", rom.display()))?;
+        // NTSC or PAL by the frames the game draws (`host::probe_standard`).
+        atari.set_tv(coconut_core::host::probe_standard(&atari));
         Ok(Console::new(atari, image, rom))
     }
 
