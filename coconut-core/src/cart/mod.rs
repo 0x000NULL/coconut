@@ -134,6 +134,13 @@ pub struct Cart {
 }
 
 impl Cart {
+    /// Moves `other`'s image into this cart (a save state carries no ROM: loading one keeps the
+    /// cartridge that is inserted).
+    #[cfg(feature = "savestate")]
+    pub(crate) fn take_rom(&mut self, other: &mut Cart) {
+        self.rom = std::mem::take(&mut other.rom);
+    }
+
     /// Loads an image, detecting its scheme.
     pub fn new(image: &[u8]) -> Result<Cart, CartError> {
         Self::with_scheme(image, detect(image))

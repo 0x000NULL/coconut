@@ -250,10 +250,9 @@ pub struct Tia {
     pf_cell: bool,
     /// Collision latches (`CX_*` bits).
     collisions: u16,
-    /// The frame being drawn and the last finished one: palette indices, `WIDTH` a line.
-    #[cfg_attr(feature = "savestate", serde(skip, default = "blank_frame"))]
+    /// The frame being drawn and the last finished one: palette indices, `WIDTH` a line. Both
+    /// are in a save state, so a loaded state shows its own picture (and finishes its frame).
     back: Vec<u8>,
-    #[cfg_attr(feature = "savestate", serde(skip, default = "blank_frame"))]
     front: Vec<u8>,
     /// Lines in `front`.
     pub front_lines: u32,

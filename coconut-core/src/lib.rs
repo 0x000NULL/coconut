@@ -52,10 +52,13 @@ impl Default for Switches {
 }
 
 #[derive(Clone)]
+#[cfg_attr(feature = "savestate", derive(serde::Serialize, serde::Deserialize))]
 pub struct Atari {
     pub cpu: Cpu,
     pub bus: Bus,
     pub tv: TvType,
+    /// Computed from `tv` (never in a state).
+    #[cfg_attr(feature = "savestate", serde(skip, default = "palette::ntsc"))]
     palette: [[u8; 3]; 128],
 }
 
@@ -142,6 +145,34 @@ impl Atari {
             v &= !0x80;
         }
         self.bus.riot.pb_in = v;
+    }
+}
+
+/// Save states (feature `savestate`): bincode of the machine without the cartridge's ROM. The
+/// format has no version field of its own; the frontend's slot header carries one
+/// (`glue::STATE_VERSION`), raised whenever this layout changes.
+#[cfg(feature = "savestate")]
+impl Atari {
+    pub fn save_state(&self) -> Vec<u8> {
+        bincode::serialize(self).expect("an Atari always serializes")
+    }
+
+    /// Restores a [`Atari::save_state`] state, keeping the inserted cartridge's ROM. The machine
+    /// is untouched on failure, and when the state was made with another bankswitching scheme
+    /// (another game).
+    pub fn load_state(&mut self, data: &[u8]) -> Result<(), String> {
+        let mut new: Atari = bincode::deserialize(data).map_err(|e| e.to_string())?;
+        if new.bus.cart.scheme != self.bus.cart.scheme {
+            return Err(format!(
+                "the state is for a {} cartridge, this one is {}",
+                new.bus.cart.scheme.name(),
+                self.bus.cart.scheme.name()
+            ));
+        }
+        new.bus.cart.take_rom(&mut self.bus.cart);
+        new.palette = palette::palette(new.tv);
+        *self = new;
+        Ok(())
     }
 }
 
