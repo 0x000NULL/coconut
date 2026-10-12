@@ -110,9 +110,9 @@ scheme = "4K"
 input = "listen-riverraid.toml"
 frames = 1500
 shot = [
-    { frame = 300, name = "flying", pending = "M8 review" },
-    { frame = 700, name = "faster", pending = "M8 review" },
-    { frame = 1500, name = "later", pending = "M8 review" },
+    { frame = 300, name = "flying", hash = "e3614fc8da09759b" },
+    { frame = 700, name = "faster", hash = "fd42ef7300a95492" },
+    { frame = 1500, name = "later", hash = "62267753dadd58ec" },
 ]
 
 [[title]]
@@ -123,7 +123,7 @@ scheme = "F6"
 input = "solaris-play.toml"
 frames = 1500
 shot = [
-    { frame = 300, name = "start", pending = "M8 review" },
-    { frame = 800, name = "flying", pending = "M8 review" },
-    { frame = 1500, name = "later", pending = "M8 review" },
+    { frame = 300, name = "start", hash = "352796354c45f796" },
+    { frame = 800, name = "flying", hash = "5d9db34531ea09b7" },
+    { frame = 1500, name = "later", hash = "b2f9f9d90620f2f1" },
 ]

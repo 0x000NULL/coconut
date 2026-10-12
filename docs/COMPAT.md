@@ -32,7 +32,7 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | DPC music by ear (Pitfall II) | `listen-pitfall2.toml`, `target/listen/coconut-m5-pitfall2.flac` | M5: sent for review |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 25 pinned, PASS; 3 held (hmove-values, hmove-stuck-player, -straddle; the M7 failure register) |
 | CORE-ABI v1.3 for the apps: NULL safety, frames, 48 kHz audio, states, refusals, the switches on the mask, paddles on the axes (Kaboom!), the frontend's window byte for byte | coconut-ffi/tests/abi.rs (docs/ffi-v1.3.md) | PASS (10, PAL included); golden `cabe7fa3072195f8` pinned (hello, 60 frames) |
-| Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 17 pinned, PASS (Pitfall II and Kaboom! with the paddle reviewed at M5); each title's standard (NTSC) and paddle mode checked; 6 River Raid and Solaris play shots pending M8 review |
+| Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 23 pinned, PASS (Pitfall II and Kaboom! with the paddle reviewed at M5); each title's standard (NTSC) and paddle mode checked; River Raid and Solaris play shots pinned at M8 (23 in all) |
 
 ## CPU
 
@@ -305,7 +305,7 @@ committed; `COCONUT_COMPAT_RECORD=1` writes them to target/compat):
 - M5, reviewed and pinned: Pitfall II (`pitfall2-run.toml`: the start, running, the bat, the
   underground river) and Kaboom! with the paddle (`kaboom-paddle.toml`: hard right, hard left, a
   catch scored, centred).
-- M8, pending review: River Raid in play (`listen-riverraid.toml`: flying, faster, a life lost)
+- M8, reviewed and pinned: River Raid in play (`listen-riverraid.toml`: flying, faster, a life lost)
   and Solaris in play (`solaris-play.toml`: the start, warp flight, a planet run).
 
 Space Invaders' attract shot has short black dashes down the left edge. They are HMOVE blanks
@@ -329,6 +329,6 @@ pending). "Hand-play" is what the v1.0 hand-play pass checks.
 | Kaboom! (USA) | 40d4df4f8e4a69a299ae7678c17e72bedeb70105 | 2K | a paddle (automatic paddle mode: about 180 pot reads a frame) from a stick, the d-pad or the keys | the title; the paddle at hard right, hard left, a catch, centred; a save state round trip; the FFI's axes | 2.10 ms, 1161 | the knob's span is calibrated on this game (46-165 lines, COMPAT "Paddles"); a real paddle's travel and feel are not modelled | catching at every speed; the knob's reach to both walls from a stick and from the keys |
 | Pitfall! (USA) | 8d525480445d48cc48460dc666ebad78c8fb7b73 | 4K | joystick | the title, running, underground; a save state round trip; the frontend's input and slot round trip | 0.86 ms, 1369 | sound awaits the M4 listening verdict | vines, ladders, the crocodiles, the scorpion, the brick-wall scrape |
 | Pitfall II - Lost Caverns (USA) | 920cfbd517764ad3fa6a7425c031bd72dc7d927c | DPC (10495 bytes) | joystick | the start, running, the bat, the underground river; a save state round trip with the music playing | 0.93 ms, 1315 | the music's pitch is OSC_HZ = 19,921 Hz, fitted to the music's note periods (COMPAT "DPC"); awaits the M5 listening verdict | the music against memory of a real cart; the balloon, the river, the cross checkpoints |
-| River Raid (USA) | 40329780402f8247f294fe884ffc56cc3da0c62d | 4K | joystick | attract; M8 (pending review): flying, faster, a life lost at 860 points | 0.85 ms, 1399 | sound awaits the M4 listening verdict | fuel, bridges, the speed changes, the explosion |
-| Solaris (USA) | 33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf | F6 | joystick | the title; a save state round trip; M8 (pending review): the start, warp flight through space, a planet run | 1.30 ms, 1200 | none known | the galactic map, warps, planet and corridor stages, a long session (F6 bank switching) |
+| River Raid (USA) | 40329780402f8247f294fe884ffc56cc3da0c62d | 4K | joystick | attract; M8: flying, faster, a life lost at 860 points | 0.85 ms, 1399 | sound awaits the M4 listening verdict | fuel, bridges, the speed changes, the explosion |
+| Solaris (USA) | 33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf | F6 | joystick | the title; a save state round trip; M8: the start, warp flight through space, a planet run | 1.30 ms, 1200 | none known | the galactic map, warps, planet and corridor stages, a long session (F6 bank switching) |
 | Space Invaders (USA) | 31d9668fe5812c3d2e076987ca327ac6b2e280bf | 4K | joystick; GAME SELECT picks the variation (some for two players) | attract, the game after RESET | 0.86 ms, 1386 | the black dashes down the left edge in attract are HMOVE blanks, as on hardware (above) | a full wave, the mothership, a two-player game |
