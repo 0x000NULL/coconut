@@ -8,6 +8,7 @@ pub mod audio;
 pub mod bus;
 pub mod cart;
 pub mod cpu;
+pub mod host;
 pub mod palette;
 pub mod riot;
 pub mod tia;
@@ -135,6 +136,12 @@ impl Atari {
     pub fn drain_audio(&mut self, out: &mut Vec<[i16; 2]>) {
         let rate = self.audio_rate();
         self.bus.tia.audio.drain(rate, out);
+    }
+
+    /// [`Atari::drain_audio`] at `out_rate` Hz (one rate per host).
+    pub fn drain_audio_at(&mut self, out_rate: f64, out: &mut Vec<[i16; 2]>) {
+        let rate = self.audio_rate();
+        self.bus.tia.audio.drain_to(rate, out_rate, out);
     }
 
     /// Sets joystick `port` (0 left, 1 right) from [`joy`] bits.

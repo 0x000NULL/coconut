@@ -17,18 +17,16 @@
 use crate::library::{Art, Platform, RomInfo};
 use crate::slots::{SlotFormat, Snapshot};
 use anyhow::{Context, Result};
-use coconut_core::{Atari, Switches, TvType};
+use coconut_core::{Atari, Switches};
 use std::path::{Path, PathBuf};
 
 /// The fixed picture of the frontend (slots, library art, thumbnails): 4:3.
 pub const PIC_W: usize = 256;
 pub const PIC_H: usize = 192;
 
-/// coconut-core's save-state format. `Atari::save_state` is bincode of the machine with no
-/// version field of its own, so the frontend's slot header carries this number: raise it
-/// whenever coconut-core's state layout changes, so older slots are listed as an older version,
-/// not loaded.
-pub const STATE_VERSION: u32 = 3;
+/// coconut-core's save-state format, shared with coconut-ffi (`host::STATE_VERSION`): the slot
+/// header carries it, so older slots are listed as an older version, not loaded.
+pub const STATE_VERSION: u32 = coconut_core::host::STATE_VERSION;
 
 /// Coconut's slot files: `CCNT`, [`STATE_VERSION`], a 256x192 BGR555 picture.
 pub const VCS_SLOTS: SlotFormat =
@@ -41,13 +39,9 @@ pub const RESUME_SLOT: u8 = 9;
 /// The library's only system tag.
 pub const SYSTEM_VCS: &str = "a2600";
 
-/// The lines of the frame the window shows: the first (counted from the VSYNC) and how many.
-pub fn visible(tv: TvType) -> (usize, usize) {
-    match tv {
-        TvType::Ntsc => (33, 206),
-        TvType::Pal | TvType::Secam => (37, 250),
-    }
-}
+/// The lines of the frame the window shows: the first (counted from the VSYNC) and how many
+/// (`host::visible`, the apps' picture too).
+pub use coconut_core::host::visible;
 
 /// 0RGB -> BGR555 (the top 5 of each 8 bits).
 pub fn bgr555(p: u32) -> u16 {
@@ -87,21 +81,13 @@ pub struct Console {
     frame: Vec<u32>,
     frame_h: usize,
     rgba: Vec<u8>,
-    /// Paddle mode (the game polls the paddle ports; `PADDLE_POLLS`): the host's left/right turn
+    /// Paddle mode (the game polls the paddle ports; `host::PADDLE_POLLS`): the host's left/right turn
     /// paddle 0, its fire is the paddle's button. `paddle` is the knob (0 = fully clockwise,
     /// `PADDLE_MAX` fully anticlockwise) and `axis` the stick's X (-32768..32767, 0 centred).
     paddles: bool,
     paddle: u16,
     axis: i16,
 }
-
-/// INPT0-3 reads in one frame that mark a paddle game: a paddle kernel reads its pot every line
-/// (Kaboom!: about 180 a frame), a joystick game at most a handful.
-pub const PADDLE_POLLS: u32 = 64;
-/// The knob's turn per frame under the keys or the d-pad (a full turn in about a second).
-pub const PADDLE_STEP: u16 = coconut_core::PADDLE_MAX / 60;
-/// The stick's X below this (of 32767) leaves the knob where the keys put it.
-pub const PADDLE_DEADZONE: i16 = 4000;
 
 /// The window's width: the TIA's 160 pixels.
 pub const FRAME_W: usize = coconut_core::tia::WIDTH;
@@ -138,7 +124,7 @@ impl Console {
         self.apply_inputs();
         self.atari.bus.pot_reads = 0;
         self.atari.run_frame();
-        if !self.paddles && self.atari.bus.pot_reads >= PADDLE_POLLS {
+        if !self.paddles && self.atari.bus.pot_reads >= coconut_core::host::PADDLE_POLLS {
             self.paddles = true;
         }
         self.panel.reset_frames = self.panel.reset_frames.saturating_sub(1);
@@ -159,20 +145,12 @@ impl Console {
         self.axis = x;
     }
 
-    /// One frame of the knob: the stick, when pushed, sets it outright (right = clockwise);
+    /// One frame of the knob (`host::turn_knob`): the stick, when pushed, sets it outright;
     /// otherwise left / right turn it.
     fn turn_paddle(&mut self) {
         use crate::input::{LEFT, RIGHT};
-        let max = coconut_core::PADDLE_MAX as i32;
-        let x = self.axis as i32;
-        let p = if x.abs() >= PADDLE_DEADZONE as i32 {
-            max / 2 - x * (max / 2) / 32767
-        } else {
-            let step = PADDLE_STEP as i32;
-            let b = self.buttons;
-            self.paddle as i32 + if b & LEFT != 0 { step } else { 0 } - if b & RIGHT != 0 { step } else { 0 }
-        };
-        self.paddle = p.clamp(0, max) as u16;
+        let b = self.buttons;
+        self.paddle = coconut_core::host::turn_knob(self.paddle, self.axis, b & LEFT != 0, b & RIGHT != 0);
     }
 
     /// Hands the host's joystick (or paddle) and switches to the machine.
@@ -459,6 +437,7 @@ impl Platform for VcsPlatform {
 pub mod tests {
     use super::*;
     use crate::library::capture::read_png;
+    use coconut_core::TvType;
     use crate::library::scan::scan_collect;
     use crate::slots::slot_path;
     use std::fs;

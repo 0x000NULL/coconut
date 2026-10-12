@@ -12,3 +12,6 @@ crate-type = ["rlib"]
 
 [dependencies]
 coconut-core = { path = "../coconut-core", features = ["savestate"] }
+
+[dev-dependencies]
+coconut-test = { path = "../coconut-test" }

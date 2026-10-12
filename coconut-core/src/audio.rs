@@ -208,10 +208,16 @@ impl Audio {
     /// are steps, and the box keeps a 31 kHz square's energy without aliasing much), then the
     /// DC is blocked (a one-pole high-pass near 20 Hz).
     pub fn drain(&mut self, in_rate: f64, out: &mut Vec<[i16; 2]>) {
+        self.drain_to(in_rate, OUT_RATE, out);
+    }
+
+    /// [`Audio::drain`] at another output rate (the mobile apps take 48 kHz). A host keeps to
+    /// one rate: the resampler's phase carries over between drains.
+    pub fn drain_to(&mut self, in_rate: f64, out_rate: f64, out: &mut Vec<[i16; 2]>) {
         // one input sample is `step` output samples long
-        let step = OUT_RATE / in_rate;
+        let step = out_rate / in_rate;
         // the high-pass: y = x - x' + R y'
-        let r = 1.0 - 2.0 * std::f64::consts::PI * 20.0 / OUT_RATE;
+        let r = 1.0 - 2.0 * std::f64::consts::PI * 20.0 / out_rate;
         for &lv in &self.pending {
             let x = lv as f64;
             let mut left = step;
