@@ -1,0 +1,15 @@
+# Pitfall!: GAME RESET at 120, then run right from frame 200 to 400, jump at 260.
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["RIGHT"]
+frames = 200
+
+[[step]]
+at = 260
+buttons = ["FIRE"]
+frames = 4

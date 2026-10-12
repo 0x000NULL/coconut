@@ -1,0 +1,73 @@
+# Commercial-title checkpoints, run by coconut-test/tests/compat.rs from COCONUT_ROMS (read only;
+# skipped when unset). Every image is sha1-checked against `sha1` and COCONUT_ROMS/MANIFEST, and
+# its detected bankswitching scheme against `scheme`. Shots are xxh3 frame hashes after scripted
+# input (tests/inputs/), pinned only after the PNGs have been reviewed; the PNGs are
+# never committed (game art). COCONUT_COMPAT_RECORD=1 writes them to target/compat/.
+# `pending = "..."` marks a shot not yet reviewed (printed, not checked).
+
+[[title]]
+name = "pitfall"
+file = "Pitfall! - Pitfall Harry's Jungle Adventure (USA).a26"
+sha1 = "8d525480445d48cc48460dc666ebad78c8fb7b73"
+scheme = "4K"
+input = "pitfall-run.toml"
+frames = 400
+shot = [
+    { frame = 100, name = "title", pending = "M2 review" },
+    { frame = 300, name = "running", pending = "M2 review" },
+    { frame = 400, name = "underground", pending = "M2 review" },
+]
+
+[[title]]
+name = "adventure"
+file = "Adventure (USA).a26"
+sha1 = "e07e48d463d30321239a8acc00c490f27f1f7422"
+scheme = "4K"
+input = "reset-at-120.toml"
+frames = 200
+shot = [
+    { frame = 100, name = "power-on", pending = "M2 review" },
+    { frame = 200, name = "gold-castle", pending = "M2 review" },
+]
+
+[[title]]
+name = "space-invaders"
+file = "Space Invaders (USA).a26"
+sha1 = "31d9668fe5812c3d2e076987ca327ac6b2e280bf"
+scheme = "4K"
+input = "reset-at-120.toml"
+frames = 200
+shot = [
+    { frame = 100, name = "attract", pending = "M2 review" },
+    { frame = 200, name = "game", pending = "M2 review" },
+]
+
+[[title]]
+name = "river-raid"
+file = "River Raid (USA).a26"
+sha1 = "40329780402f8247f294fe884ffc56cc3da0c62d"
+scheme = "4K"
+frames = 300
+shot = [
+    { frame = 300, name = "attract", pending = "M2 review" },
+]
+
+[[title]]
+name = "solaris"
+file = "Solaris (USA).a26"
+sha1 = "33b16fbc95c2cdc52d84d98ca471f10dae3f9dbf"
+scheme = "F6"
+frames = 300
+shot = [
+    { frame = 300, name = "title", pending = "M2 review" },
+]
+
+[[title]]
+name = "kaboom"
+file = "Kaboom! (USA).a26"
+sha1 = "40d4df4f8e4a69a299ae7678c17e72bedeb70105"
+scheme = "2K"
+frames = 300
+shot = [
+    { frame = 300, name = "title", pending = "M2 review" },
+]

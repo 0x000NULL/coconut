@@ -1,0 +1,5 @@
+# Press GAME RESET for 10 frames at frame 120 (starts game 1 / the default variation).
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10

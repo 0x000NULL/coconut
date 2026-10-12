@@ -423,10 +423,7 @@ impl Tia {
         if o == BL {
             return false;
         }
-        match (self.nusiz(o) & 7, c) {
-            (1, 16) | (3, 16) | (3, 32) | (2, 32) | (6, 32) | (6, 64) | (4, 64) => true,
-            _ => false,
-        }
+        matches!((self.nusiz(o) & 7, c), (1, 16) | (3, 16) | (3, 32) | (2, 32) | (6, 32) | (6, 64) | (4, 64))
     }
 
     /// The width a missile or the ball draws, and a player's total width.
@@ -626,7 +623,7 @@ impl Tia {
         // The playfield is serialised a cell (4 clocks) at a time: the register bit is read at
         // the cell's first clock and held for the cell (missingno-vcs-tests midline-pf). Which
         // clock of the cell samples it is an M7 calibration.
-        if visible && x % 4 == 0 {
+        if visible && x.is_multiple_of(4) {
             self.pf_cell = self.playfield(x);
         }
         if visible && self.pf_cell {
