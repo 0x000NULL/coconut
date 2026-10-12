@@ -1,0 +1,21 @@
+# River Raid, for the M4 listening pass (60 s): GAME RESET, then fly up the river firing,
+# speeding up now and then, until the fuel or a bank ends the plane (the engine, the shots,
+# hits and the explosion).
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["FIRE"]
+frames = 6
+every = 20
+until = 3600
+
+[[step]]
+at = 400
+buttons = ["UP"]
+frames = 120
+every = 600
+until = 3600

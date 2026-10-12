@@ -30,7 +30,7 @@ pub fn frame_period(tv: TvType) -> Duration {
     Duration::from_secs_f64(1.0 / fps(tv))
 }
 
-/// The audio rate (the TIA's sound, resampled; silence until M4).
+/// The audio rate: the TIA's sound, resampled from its 31.4 kHz clock.
 pub const AUDIO_RATE: u32 = 44_100;
 
 /// Audio ring buffer capacity (0.25 s); audio-clocked pacing keeps it near 0.05 s.

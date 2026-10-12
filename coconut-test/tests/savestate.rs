@@ -1,18 +1,21 @@
 //! Save states round-trip: a machine saved at frame N and loaded (into a fresh power-on of the
-//! same cartridge) plays on frame-for-frame like the original under the same input. Run on
+//! same cartridge) plays on frame-for-frame like the original under the same input, picture and sound. Run on
 //! hello.a26 always, and on every bankswitching scheme the exit titles use when COCONUT_ROMS is
 //! set (Pitfall! with its run script, Solaris on F6).
 
 use coconut_core::Atari;
 use coconut_test::InputScript;
 
-/// Plays `frames` frames from `start` under `script`, returning each frame's hash.
-fn play(a: &mut Atari, script: &InputScript, start: u32, frames: u32) -> Vec<u64> {
+/// Plays `frames` frames from `start` under `script`, draining the sound as a host does,
+/// returning each frame's hash and its sound.
+fn play(a: &mut Atari, script: &InputScript, start: u32, frames: u32) -> Vec<(u64, Vec<[i16; 2]>)> {
     (start..start + frames)
         .map(|f| {
             coconut_test::apply_input(a, script.buttons(f).unwrap());
             a.run_frame();
-            coconut_test::frame_hash(a)
+            let mut sound = Vec::new();
+            a.drain_audio(&mut sound);
+            (coconut_test::frame_hash(a), sound)
         })
         .collect()
 }

@@ -28,7 +28,7 @@ pub const PIC_H: usize = 192;
 /// version field of its own, so the frontend's slot header carries this number: raise it
 /// whenever coconut-core's state layout changes, so older slots are listed as an older version,
 /// not loaded.
-pub const STATE_VERSION: u32 = 1;
+pub const STATE_VERSION: u32 = 2;
 
 /// Coconut's slot files: `CCNT`, [`STATE_VERSION`], a 256x192 BGR555 picture.
 pub const VCS_SLOTS: SlotFormat =
@@ -174,8 +174,10 @@ impl Console {
         self.frame_h = lines;
     }
 
-    /// Audio made since the last call, appended to `out` (the TIA's sound arrives in M4).
-    pub fn drain_audio(&mut self, _out: &mut Vec<[i16; 2]>) {}
+    /// The sound made since the last call, 44.1 kHz stereo, appended to `out`.
+    pub fn drain_audio(&mut self, out: &mut Vec<[i16; 2]>) {
+        self.atari.drain_audio(out);
+    }
 
     /// The buttons held (`input::VCS_BUTTONS` bits).
     pub fn set_buttons(&mut self, mask: u16) {
@@ -572,6 +574,22 @@ pub mod tests {
         assert!(VCS_SLOTS.read_meta(&rom, 3).unwrap().broken.unwrap().contains("state format"));
         fs::write(slot_path(&rom, 4), b"nonsense").unwrap();
         assert!(matches!(VCS_SLOTS.load(&mut Machine::new(&mut c), &rom, 4), Err(SlotError::Corrupt(_))));
+    }
+
+    #[test]
+    fn audio_has_the_emulated_length() {
+        let mut c = console();
+        let mut out = Vec::new();
+        for _ in 0..60 {
+            c.run_frame();
+            c.drain_audio(&mut out);
+        }
+        // the audio clocks (two a line; RSYNC restarts a line, and with it the pair), resampled
+        let clocks = c.atari.bus.tia.audio.clocks as f64;
+        let lines = c.atari.bus.tia.clock as f64 / 228.0;
+        assert!((clocks - 2.0 * lines).abs() <= 60.0 + 2.0, "{clocks} clocks in {lines} lines");
+        let want = clocks * crate::config::AUDIO_RATE as f64 / c.atari.audio_rate();
+        assert!((out.len() as f64 - want).abs() <= 1.0, "{} vs {want}", out.len());
     }
 
     #[test]

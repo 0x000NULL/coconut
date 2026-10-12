@@ -25,6 +25,9 @@ struct Args {
     /// Expected frame hash (16 hex digits); a mismatch exits 1.
     #[arg(long)]
     expect: Option<String>,
+    /// Write the run's sound as a 44.1 kHz 16-bit stereo WAV.
+    #[arg(long)]
+    wav: Option<PathBuf>,
     /// Print a trace line for each of the first N instructions.
     #[arg(long)]
     trace: Option<u64>,
@@ -48,7 +51,11 @@ fn run(args: &Args) -> anyhow::Result<bool> {
     };
     let start = std::time::Instant::now();
     let mut shot_err = None;
+    let mut sound = Vec::new();
     coconut_test::run_with_input(&mut a, &script, args.frames, |f, a| {
+        if args.wav.is_some() {
+            a.drain_audio(&mut sound);
+        }
         if args.shots.contains(&f) {
             if let Some(base) = &args.png {
                 let stem = base.file_stem().unwrap_or_default().to_string_lossy();
@@ -63,6 +70,10 @@ fn run(args: &Args) -> anyhow::Result<bool> {
         return Err(e);
     }
     let dt = start.elapsed().as_secs_f64();
+    if let Some(p) = &args.wav {
+        coconut_test::write_wav(&sound, p)?;
+        println!("wav: {} samples ({:.1} s)", sound.len(), sound.len() as f64 / 44_100.0);
+    }
     if let Some(p) = &args.png {
         coconut_test::write_png(&a, p)?;
     }

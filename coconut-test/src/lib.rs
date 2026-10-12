@@ -159,6 +159,29 @@ fn one() -> u32 {
     1
 }
 
+/// Writes 44.1 kHz 16-bit stereo samples as a WAV file.
+pub fn write_wav(samples: &[[i16; 2]], path: &Path) -> anyhow::Result<()> {
+    let data = (samples.len() * 4) as u32;
+    let mut b = Vec::with_capacity(44 + data as usize);
+    b.extend_from_slice(b"RIFF");
+    b.extend_from_slice(&(36 + data).to_le_bytes());
+    b.extend_from_slice(b"WAVEfmt ");
+    b.extend_from_slice(&16u32.to_le_bytes());
+    b.extend_from_slice(&1u16.to_le_bytes()); // PCM
+    b.extend_from_slice(&2u16.to_le_bytes()); // stereo
+    b.extend_from_slice(&44_100u32.to_le_bytes());
+    b.extend_from_slice(&(44_100u32 * 4).to_le_bytes());
+    b.extend_from_slice(&4u16.to_le_bytes());
+    b.extend_from_slice(&16u16.to_le_bytes());
+    b.extend_from_slice(b"data");
+    b.extend_from_slice(&data.to_le_bytes());
+    for [l, r] in samples {
+        b.extend_from_slice(&l.to_le_bytes());
+        b.extend_from_slice(&r.to_le_bytes());
+    }
+    std::fs::write(path, b).map_err(|e| anyhow::anyhow!("{}: {e}", path.display()))
+}
+
 /// Input mask bits: the left joystick in bits 0-4 and the right in 8-12 ([`joy`] order), the
 /// GAME RESET and GAME SELECT switches in bits 16 and 17.
 pub const RESET: u32 = 1 << 16;

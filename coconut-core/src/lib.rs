@@ -4,6 +4,7 @@
 //! The machine has no BIOS: power-on resets the 6507, which fetches the cartridge's reset vector.
 //! [`Atari::run_frame`] runs until the TIA finishes a frame (the program's next VSYNC).
 
+pub mod audio;
 pub mod bus;
 pub mod cart;
 pub mod cpu;
@@ -112,6 +113,21 @@ impl Atari {
             let [r, g, b] = self.palette[i as usize & 0x7F];
             out.extend_from_slice(&[r, g, b, 0xFF]);
         }
+    }
+
+    /// The audio clock's rate: the colour clock over 114.
+    pub fn audio_rate(&self) -> f64 {
+        match self.tv {
+            TvType::Ntsc => 3_579_545.0 / 114.0,
+            TvType::Pal | TvType::Secam => 3_546_894.0 / 114.0,
+        }
+    }
+
+    /// The sound made since the last call, 44.1 kHz stereo (both sides the same), appended to
+    /// `out`.
+    pub fn drain_audio(&mut self, out: &mut Vec<[i16; 2]>) {
+        let rate = self.audio_rate();
+        self.bus.tia.audio.drain(rate, out);
     }
 
     /// Sets joystick `port` (0 left, 1 right) from [`joy`] bits.

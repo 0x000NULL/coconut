@@ -264,6 +264,8 @@ pub struct Tia {
     pub frame_done: bool,
     /// Frames finished since power-on.
     pub frames: u64,
+    /// The two sound channels (AUDC/AUDF/AUDV), clocked twice a line.
+    pub audio: crate::audio::Audio,
     /// Input ports: INPT0-3 (paddle pots, D7 = capacitor charged), INPT4-5 (fire buttons, D7 = 0
     /// when pressed), and the latched fire levels for VBLANK D6.
     pub inpt: [u8; 6],
@@ -309,6 +311,7 @@ impl Tia {
             front_lines: 0,
             frame_done: false,
             frames: 0,
+            audio: crate::audio::Audio::default(),
             inpt: [0x80; 6],
             fire: [false; 2],
             latched: [false; 2],
@@ -647,6 +650,9 @@ impl Tia {
                 self.back[line * WIDTH + x as usize] = c;
             }
         }
+        if h.is_multiple_of(crate::audio::AUDIO_CLOCK_EVERY) {
+            self.audio.clock();
+        }
         self.clock += 1;
         self.hpos += 1;
         if self.hpos == CLOCKS_PER_LINE {
@@ -756,6 +762,7 @@ impl Tia {
                 }
             }
             CXCLR => self.collisions = 0,
+            0x15..=0x1A => self.audio.write(r, v),
             _ => {}
         }
         let _ = HMBL;

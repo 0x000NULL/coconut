@@ -24,7 +24,9 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | `coconut --headless` end to end | coconut-frontend/tests/headless.rs | PASS |
 | Save states round-trip (frames after a load repeat the frames after the save; the state bytes match again) | coconut-test/tests/savestate.rs | PASS: hello always; Pitfall! (4K), Solaris (F6), Kaboom! (2K) with COCONUT_ROMS |
 | Pitfall! through the frontend: its input mask reaches the reviewed `running` checkpoint, and a slot file round-trips | coconut-frontend `app::tests::pitfall_plays_with_the_joystick_and_a_slot_round_trips` (COCONUT_ROMS) | PASS |
-| Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders) | coconut-frontend unit tests | PASS (105) |
+| Frontend (library, game window and pause panel, switches, slots, settings, rewind, run-ahead, renders, sound length) | coconut-frontend unit tests | PASS (106) |
+| TIA audio: every AUDC row's period, the div-31 duty, AUDF division, the resampler's length and DC block, no allocation while running | coconut-core `audio::tests` | PASS |
+| TIA audio by ear (Pitfall!, River Raid; Pitfall II's DPC music after M5) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | M4: sent for review |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 16 pinned, PASS; 12 held `pending = "M7: ..."` (below) |
 | Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 10 pinned, PASS |
 
@@ -105,6 +107,29 @@ PAL/SECAM lines 37-286 (250, provisional until M7). Shown at 4:3, the 160 column
 are the documented pixel aspect: a TIA pixel is one colour clock (3.58 MHz) wide, 12/7 of a
 line's height. The exit titles' picture lines all fall in the NTSC window (39-237) except Space
 Invaders' ground strip, drawn on to line 259, whose lower part a TV's overscan would hide too.
+
+## Audio
+
+`coconut-core/src/audio.rs`, from the Stella Programmer's Guide's AUDC/AUDF/AUDV description;
+the model and its constants are Coconut's own (module docs):
+
+- Two audio clocks a line, 114 colour clocks apart (31.4 kHz NTSC); a channel's divider passes
+  one pulse in AUDF + 1.
+- AUDC as two stages: D1-D0 what clocks the output (every pulse; the divide-by-31, two pulses in
+  31 at 13 and 18; the 5-bit poly), D3-D2 the output (4-bit poly; divide by 2; the 9-bit, 5-bit
+  or div-31 square; divide by 6). AUDC 0 and 11 hold the output at 1. Periods in divider pulses:
+  1: 15, 2 and 3: 465, 4/5: 2, 6/10: 31 (a 13/18 square), 7: 31, 8: 511, 9: 31, 12/13: 6,
+  14: 93, 15: 93.
+- Polys: x^4+x^3+1, x^5+x^3+1, x^9+x^5+1 (maximal), all bits 1 at power-on.
+- Mix: the two levels add (0-30), a one-pole DC block near 20 Hz (the output coupling), 1000 a
+  level (no clipping, even from silence to both channels at full volume). Resampled to 44.1 kHz
+  by a box filter (each output sample the average of the TIA's levels over its span).
+- The sound is in a save state; the levels not yet drained are not (a state is taken between
+  frames). Round trips check the sound after a load matches sample for sample.
+
+Silence on many games is AUDC 0 with a volume: a constant level, which the DC block removes.
+Pitfall! running into the brick wall underground plays a 4-bit-poly scrape (AUDC1 = 1 for most
+of each frame), not a fault.
 
 ## Own test ROMs (tests/roms, MIT)
 

@@ -1,0 +1,24 @@
+# Pitfall!, for the M4 listening pass (60 s): GAME RESET, run right into the first hole (the
+# fall), then run left through the tunnels, jumping every 1.5 s (scorpions: hits and lives
+# lost, and the new life's arrival), with a few seconds against the brick wall at the end.
+[[step]]
+at = 120
+buttons = ["RESET"]
+frames = 10
+
+[[step]]
+at = 200
+buttons = ["RIGHT"]
+frames = 120
+
+[[step]]
+at = 360
+buttons = ["LEFT"]
+frames = 3240
+
+[[step]]
+at = 400
+buttons = ["FIRE"]
+frames = 4
+every = 90
+until = 3600
