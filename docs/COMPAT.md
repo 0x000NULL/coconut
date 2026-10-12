@@ -78,6 +78,13 @@ Pinned (match their headers): hello, calibration, colors, draw-delay, object-pri
 pf-priority, score-mode, hmove-comb, hmove-late, hmove-line-end, hmove-rewrite-race,
 midline-color, midline-grp, midline-resp, midline-vblank, nusiz-draw.
 
+hmove-rewrite-race was re-pinned at M7 (approved): `315dd4d9b33d2b0f` replaces
+the M2 hash `c7f3fe88f9149fdb`. The M2 golden was Coconut's own render under a model where a
+merged visible-span HMOVE pulse did nothing; the M7 missile rule (a merged pulse with two
+start-delay clocks left widens the dot, with one left swallows it) is what the gated self-tests
+collision/stuck-drift and collision/latency-swallow require, and the only change is the
+drifting missile row (some dots two clocks wide, some missing). Every other golden is unchanged.
+
 Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed at M7:
 
 - hmove-values: the re-home rows. Bands 1-2 are blank where in-flight start pipelines (which
