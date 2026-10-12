@@ -36,6 +36,9 @@ pub struct Riot {
     shift: u32,
     /// Interrupt flags: D7 timer underflow, D6 PA7 edge.
     flags: u8,
+    /// The timer underflowed at the end of the last cycle: a read of INTIM in this cycle lands on
+    /// the underflow and leaves the flag set.
+    underflow_now: bool,
     /// PA7 edge detector: positive edge (else negative), and the last level seen.
     pa7_positive: bool,
     pa7_level: bool,
@@ -61,6 +64,7 @@ impl Riot {
             prescale_left: 1 << 10,
             shift: 10,
             flags: 0,
+            underflow_now: false,
             pa7_positive: false,
             pa7_level: true,
         }
@@ -79,12 +83,14 @@ impl Riot {
     /// One CPU cycle.
     #[inline]
     pub fn tick(&mut self) {
+        self.underflow_now = false;
         self.prescale_left -= 1;
         if self.prescale_left == 0 {
             if self.timer == 0 {
                 // Underflow: the flag sets and the timer counts on every cycle from here.
                 self.flags |= 0x80;
                 self.shift = 0;
+                self.underflow_now = true;
             }
             self.timer = self.timer.wrapping_sub(1);
             self.prescale_left = 1 << self.shift;
@@ -116,8 +122,11 @@ impl Riot {
                 _ => self.ddrb,
             }
         } else if addr & 0x01 == 0 {
-            // INTIM: reading the timer clears its flag.
-            self.flags &= !0x80;
+            // INTIM: reading the timer clears its flag, except on the cycle the timer wraps to $FF
+            // (missingno-vcs-tests riot/timer-underflow-read, verified on hardware).
+            if !self.underflow_now {
+                self.flags &= !0x80;
+            }
             self.timer
         } else {
             // TIMINT: reading the flags clears the PA7 one.

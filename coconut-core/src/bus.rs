@@ -9,8 +9,8 @@
 //!
 //! Every access is one CPU cycle: the device is accessed, then the TIA runs three colour clocks
 //! and the RIOT one cycle. A read while RDY is low (after a WSYNC write) first waits out whole
-//! cycles until the TIA reaches the start of the next line. The TIA drives only D7-D6 on a read;
-//! the other bits keep what was last on the data bus.
+//! cycles until the TIA reaches the start of the next line. The TIA drives only D7-D6 (collisions)
+//! or D7 (inputs) on a read; the other bits keep what was last on the data bus.
 
 use crate::cart::Cart;
 use crate::cpu::CpuBus;
@@ -57,7 +57,8 @@ impl CpuBus for Bus {
             self.cart.access(a, self.data_bus, false)
         } else {
             let v = if a & 0x80 == 0 {
-                self.tia.read(a) | (self.data_bus & 0x3F)
+                let m = Tia::read_mask(a);
+                (self.tia.read(a) & m) | (self.data_bus & !m)
             } else if a & 0x200 == 0 {
                 self.riot.ram[(a & 0x7F) as usize]
             } else {

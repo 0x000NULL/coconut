@@ -6,25 +6,7 @@
 # The ROMs are committed; CI rebuilds them and fails if they differ from the commit.
 set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
-PIN="$ROOT/scripts/dasm-pin.txt"
-VER="$(grep -v '^#' "$PIN" | head -n 1 | tr -d '\r')"
-case "$(uname -s)" in
-    Darwin) PLAT=osx-x64 ;;
-    *) PLAT=linux-x64 ;;
-esac
-set -- $(grep "^$PLAT " "$PIN" | tr -d '\r')
-ASSET="$2"
-SHA="$3"
-DASM_DIR="$ROOT/tools/dasm-$VER-$PLAT"
-DASM="$DASM_DIR/dasm"
-if [ ! -x "$DASM" ]; then
-    tmp="$(mktemp -d)"
-    curl -fsSL --retry 3 -o "$tmp/$ASSET" "https://github.com/dasm-assembler/dasm/releases/download/$VER/$ASSET"
-    echo "$SHA  $tmp/$ASSET" | sha256sum -c --quiet - || { echo "dasm: checksum mismatch" >&2; exit 1; }
-    mkdir -p "$DASM_DIR"
-    tar -xzf "$tmp/$ASSET" -C "$DASM_DIR"
-    rm -rf "$tmp"
-fi
+DASM="$(sh "$ROOT/scripts/dasm.sh")"
 BIN="$ROOT/tests/roms/bin"
 mkdir -p "$BIN"
 : > "$BIN/MANIFEST.tmp"

@@ -188,6 +188,12 @@ impl Tia {
                 }
             }
             VBLANK => {
+                // D7: dump the paddle capacitors to ground (INPT0-3 read 0). They charge again
+                // through the paddles' pots once released: M5 (paddles); with none attached they
+                // stay discharged.
+                if v & 0x80 != 0 {
+                    self.inpt[..4].fill(0);
+                }
                 // D6: latch the fire buttons (a press latches until D6 is cleared).
                 if v & 0x40 != 0 && old & 0x40 == 0 {
                     self.latched = [false; 2];
@@ -217,8 +223,14 @@ impl Tia {
         }
     }
 
-    /// A register read (A3-A0). Only D7 and D6 are driven; the caller fills the rest from the
-    /// data bus.
+    /// The data lines a read register drives (A3-A0): D7-D6 for the collision latches, D7 alone
+    /// for the input ports. The others keep the data bus's last value.
+    #[inline]
+    pub fn read_mask(addr: u16) -> u8 {
+        if addr & 0x0F >= 0x08 { 0x80 } else { 0xC0 }
+    }
+
+    /// A register read (A3-A0): the driven bits only (see [`Tia::read_mask`]).
     pub fn read(&self, addr: u16) -> u8 {
         match addr & 0x0F {
             r @ 0x08..=0x0D => self.inpt[(r - 8) as usize] & 0x80,
