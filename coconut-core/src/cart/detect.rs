@@ -31,9 +31,9 @@ fn is_3f(rom: &[u8]) -> bool {
     count(rom, &[0x85, 0x3F]) >= 2
 }
 
-/// Tigervision 3E (3F plus 32K of RAM selected by `STA $3E`).
+/// Tigervision 3E (3F plus 32K of RAM selected by `STA $3E`): stores to both $3E and $3F.
 fn is_3e(rom: &[u8]) -> bool {
-    count(rom, &[0x85, 0x3E, 0xA9, 0x00]) >= 1
+    count(rom, &[0x85, 0x3E]) >= 1 && count(rom, &[0x85, 0x3F]) >= 1
 }
 
 /// Parker Bros E0: reads or writes of the eight 1K-slice hotspots $1FE0-$1FF7.
@@ -98,15 +98,10 @@ fn is_0840(rom: &[u8]) -> bool {
     any(rom, pats, 1)
 }
 
-/// EF (Paul Slocum's 64K): hotspots $1FE0-$1FEF.
+/// EF (Paul Slocum's 64K): an absolute NOP, BIT, LDA or STA of a hotspot $1FE0-$1FEF (or its
+/// $FFE0 mirror). F0 has one hotspot, $1FF0, so it never touches these.
 fn is_ef(rom: &[u8]) -> bool {
-    let pats: &[&[u8]] = &[
-        &[0x0C, 0xE0, 0x1F], // NOP $1FE0
-        &[0xAD, 0xE0, 0x1F], // LDA $1FE0
-        &[0x0C, 0xE0, 0xFF], // NOP $FFE0
-        &[0xAD, 0xE0, 0xFF], // LDA $FFE0
-    ];
-    any(rom, pats, 1)
+    rom.windows(3).any(|w| matches!(w[0], 0x0C | 0x2C | 0xAD | 0x8D) && (0xE0..=0xEF).contains(&w[1]) && matches!(w[2], 0x1F | 0xFF))
 }
 
 /// The scheme for an image, by size and signature.
@@ -137,7 +132,7 @@ pub fn detect(rom: &[u8]) -> Scheme {
         }
         // Pitfall II: 8K of program, 2K of display data, and (in most dumps) 255 bytes of the
         // DPC's sound/random table area.
-        10240 | 10495 => Scheme::DPC,
+        10240..=10496 => Scheme::DPC,
         12288 => Scheme::FA,
         16384 => {
             if is_e7(rom) {
@@ -217,7 +212,7 @@ mod tests {
         assert_eq!(detect(&with(image(8192, 0), 300, &[0xAD, 0x00, 0x08])), Scheme::X0840);
         assert_eq!(detect(&with(image(16384, 0), 300, &[0xAD, 0xE5, 0xFF])), Scheme::E7);
         assert_eq!(detect(&with(image(65536, 0), 300, &[0xAD, 0xE0, 0x1F])), Scheme::EF);
-        assert_eq!(detect(&with(image(32768, 0), 300, &[0x85, 0x3E, 0xA9, 0x00])), Scheme::K3E);
+        assert_eq!(detect(&with(with(image(32768, 0), 300, &[0x85, 0x3E]), 900, &[0x85, 0x3F])), Scheme::K3E);
     }
 
     #[test]

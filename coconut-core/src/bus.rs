@@ -42,6 +42,7 @@ impl Bus {
     fn tick(&mut self) {
         self.tia.tick();
         self.riot.tick();
+        self.cart.idle();
         self.cycles += 1;
     }
 }
