@@ -202,13 +202,16 @@ struct Object {
     plant_at: u64,
     strobe_end: u64,
     planting: bool,
+    /// Motion clocks until a stretched player's pattern scan swallows a step (0 = none): set by a
+    /// taken merged advance, it eats the scan's natural step two clocks after the pulse.
+    swallow: u8,
 }
 
 const IDLE: u8 = 0xFF;
 
 impl Object {
     fn new() -> Self {
-        Object { counter: 0, pipe: 0, scan: IDLE, plant_at: 0, strobe_end: 0, planting: false }
+        Object { counter: 0, pipe: 0, scan: IDLE, plant_at: 0, strobe_end: 0, planting: false, swallow: 0 }
     }
 }
 
@@ -482,10 +485,14 @@ impl Tia {
         let delay = self.start_delay(o);
         let clock = self.clock;
         let mut ob = self.objects[o];
+        let swallowed = ob.swallow == 1;
+        ob.swallow = ob.swallow.saturating_sub(1);
         if ob.scan != IDLE {
-            ob.scan += 1;
-            if ob.scan >= len {
-                ob.scan = IDLE;
+            if !swallowed {
+                ob.scan += 1;
+                if ob.scan >= len {
+                    ob.scan = IDLE;
+                }
             }
         }
         if ob.pipe > 0 {
@@ -520,27 +527,49 @@ impl Tia {
 
     /// Whether player `o`'s pattern scan takes the second advance of a merged pulse that met its
     /// clock at counter phase `phase` (the counter mod 4 before the clock), by the scan's state
-    /// after the clock (missingno-vcs-tests merge-delivery*, COMPAT "TIA model"):
+    /// after the clock (missingno-vcs-tests merge-delivery*, COMPAT "TIA model"). Single width:
     /// - still in the start decode: taken, unless it would finish the decode and so skip the
     ///   first pattern bit (the first bit is never skipped);
     /// - on the first pattern bit: taken at any phase;
     /// - counting: taken only at phase 1, the phase the scan's own stepping derives from.
+    ///
+    /// Double width (a pattern bit spans two clocks), on a bit's first clock:
+    /// - in the start decode, after the clock it fired: taken (the first bit then draws a clock
+    ///   early and a clock wider);
+    /// - the 2nd and 3rd... within the first three bits the scan decides: the 2nd bit takes it,
+    ///   the 1st and 3rd refuse it, at any phase;
+    /// - from the 4th bit on the step grid decides: taken only at phase 3.
+    ///
+    /// Quadruple width: taken in the start decode only (no test pins more).
     fn merged_advance(&self, o: usize, phase: u8) -> bool {
         let ob = &self.objects[o];
+        let stretch = Self::stretch(self.nusiz(o));
         if ob.pipe > 0 {
-            return ob.pipe >= 2;
+            // A decode that fired on this very clock is not yet the scan's.
+            return ob.pipe < self.start_delay(o) && (stretch > 1 || ob.pipe >= 2);
         }
-        match ob.scan {
-            IDLE => false,
-            0 => true,
-            _ => phase == 1,
+        if ob.scan == IDLE {
+            return false;
+        }
+        match stretch {
+            1 => ob.scan == 0 || phase == 1,
+            2 => {
+                let bit = ob.scan / 2;
+                ob.scan % 2 == 0 && if bit < 3 { bit == 1 } else { phase == 3 }
+            }
+            _ => false,
         }
     }
 
-    /// One extra step of player `o`'s pattern scan (or its start decode).
+    /// One extra step of player `o`'s pattern scan (or its start decode; a stretched player then
+    /// swallows its scan's next step).
     fn advance_scan(&mut self, o: usize) {
         let len = self.draw_len(o);
+        let stretched = Self::stretch(self.nusiz(o)) > 1;
         let ob = &mut self.objects[o];
+        if stretched {
+            ob.swallow = 2;
+        }
         if ob.pipe > 0 {
             ob.pipe -= 1;
             if ob.pipe == 0 {
