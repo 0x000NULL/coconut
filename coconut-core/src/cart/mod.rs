@@ -341,8 +341,20 @@ impl Cart {
     fn window(&mut self, off: usize, data: u8, write: bool) -> u8 {
         let lo = off % PAGE;
         match self.map[off / PAGE] {
-            Page::Rom(o) => if write { data } else { self.rom[o as usize + lo] },
-            Page::RamRead(o) => if write { data } else { self.ram[o as usize + lo] },
+            Page::Rom(o) => {
+                if write {
+                    data
+                } else {
+                    self.rom[o as usize + lo]
+                }
+            }
+            Page::RamRead(o) => {
+                if write {
+                    data
+                } else {
+                    self.ram[o as usize + lo]
+                }
+            }
             Page::RamWrite(o) => {
                 self.ram[o as usize + lo] = data;
                 data

@@ -439,9 +439,9 @@ impl Platform for VcsPlatform {
 pub mod tests {
     use super::*;
     use crate::library::capture::read_png;
-    use coconut_core::TvType;
     use crate::library::scan::scan_collect;
     use crate::slots::slot_path;
+    use coconut_core::TvType;
     use std::fs;
 
     /// Coconut's own hello (tests/roms, MIT): twelve background bands, HELLO in the playfield, a

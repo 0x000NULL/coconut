@@ -228,7 +228,8 @@ fn the_console_switches_ride_the_mask() {
 /// picks PAL at create and keeps it.
 #[test]
 fn a_pal_cartridge_gets_the_pal_picture() {
-    let Some(rom) = coconut_test::tests_dir().map(|d| d.join("missingno-vcs-tests/roms/harness/sanity_pal.a26")).filter(|p| p.is_file()) else {
+    let Some(rom) = coconut_test::tests_dir().map(|d| d.join("missingno-vcs-tests/roms/harness/sanity_pal.a26")).filter(|p| p.is_file())
+    else {
         eprintln!("skipped: COCONUT_TESTS_DIR unset");
         return;
     };

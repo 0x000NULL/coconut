@@ -152,7 +152,13 @@ impl Dpc {
                         4 => m.reverse_bits(),
                         5 => m >> 1,
                         6 => m << 1,
-                        _ => if self.flag[i] { 0xFF } else { 0 },
+                        _ => {
+                            if self.flag[i] {
+                                0xFF
+                            } else {
+                                0
+                            }
+                        }
                     };
                     if self.is_music(i) {
                         if self.osc & (1 << i) == 0 {
@@ -220,7 +226,12 @@ mod tests {
 
     fn gfx() -> Vec<u8> {
         // The missingno layout: counter c reads f(c) = (c ^ c >> 4) & $FF.
-        (0..2048u16).map(|o| { let c = 0x7FF - o; ((c ^ (c >> 4)) & 0xFF) as u8 }).collect()
+        (0..2048u16)
+            .map(|o| {
+                let c = 0x7FF - o;
+                ((c ^ (c >> 4)) & 0xFF) as u8
+            })
+            .collect()
     }
 
     #[test]
