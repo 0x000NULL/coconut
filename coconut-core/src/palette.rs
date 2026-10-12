@@ -33,13 +33,15 @@ fn yuv(y: f64, deg: f64, sat: f64) -> [u8; 3] {
     [c(r), c(g), c(b)]
 }
 
-/// NTSC: hue 1 sits on the burst (-U, 180 degrees, gold) and each hue after it is 25.7 degrees
-/// later (360 / 14, so hue 15 comes back near hue 1, as the guide's colour table shows).
+/// NTSC: hue 1 (gold) sits at 160 degrees in the UV plane, near the burst, and each hue after it
+/// is 25.7 degrees later (360 / 14, so hue 15 comes back near hue 1, as the guide's colour table
+/// shows). With that origin the guide's names fall in place: 2 orange, 4 pink, 5 purple, 7-8
+/// blue, 10 turquoise, 12 green, 13 yellow-green.
 pub fn ntsc() -> [[u8; 3]; 128] {
     let mut p = [[0u8; 3]; 128];
     for (i, c) in p.iter_mut().enumerate() {
         let (hue, lum) = (i >> 3, i & 7);
-        *c = if hue == 0 { yuv(luma(lum), 0.0, 0.0) } else { yuv(luma(lum), 180.0 - (hue as f64 - 1.0) * (360.0 / 14.0), 0.21) };
+        *c = if hue == 0 { yuv(luma(lum), 0.0, 0.0) } else { yuv(luma(lum), 160.0 - (hue as f64 - 1.0) * (360.0 / 14.0), 0.21) };
     }
     p
 }
@@ -95,9 +97,9 @@ mod tests {
         let p = ntsc();
         assert_eq!(p[0], [8, 8, 8]);
         assert!(p[7][0] > 230 && p[7] == [p[7][0]; 3]);
-        // Hue 1 (gold): red and green above blue. Hue 8 (blue): blue on top. Hue 12 (green).
+        // Hue 1 (gold): red over green over blue. Hue 8 (blue): blue on top. Hue 12 (green).
         let gold = p[1 << 3 | 4];
-        assert!(gold[0] > gold[2] && gold[1] > gold[2]);
+        assert!(gold[0] > gold[1] && gold[1] > gold[2]);
         let blue = p[8 << 3 | 4];
         assert!(blue[2] > blue[0] && blue[2] > blue[1]);
         let green = p[12 << 3 | 4];

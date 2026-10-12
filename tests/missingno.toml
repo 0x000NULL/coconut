@@ -55,6 +55,7 @@
 "collision/latches" = "pass"
 "collision/latency-swallow" = "M7: part A passes; part B is the swallowed dot of a merged HMOVE pulse (serialiser effects of merged pulses)"
 "collision/merge-delivery" = "M7: merged HMOVE pulse delivery to the player serialiser"
+"collision/merge-delivery-replant" = "M7: a reset landing on a merged HMOVE pulse during the start decode (merge pixel)"
 "collision/merge-delivery-stretch" = "M7: merged HMOVE pulse delivery to a double-width player"
 "collision/merge-delivery-train" = "M7: merged HMOVE pulse delivery inside a stuck train"
 "collision/onset-sweep" = "pass"

@@ -57,7 +57,7 @@ fn describe(v: &Verdict) -> String {
     }
 }
 
-/// Every self-test in the suite (by its header), as "subsystem/name", Supercharger ones excluded.
+/// Every self-test in the suite, as "subsystem/name", Supercharger ones excluded.
 fn self_tests(root: &Path) -> Vec<String> {
     let mut out = Vec::new();
     for sub in std::fs::read_dir(root.join("roms")).unwrap() {
@@ -68,8 +68,9 @@ fn self_tests(root: &Path) -> Vec<String> {
             if !name.ends_with(".asm") || name.starts_with("ar-") {
                 continue;
             }
-            let text = std::fs::read_to_string(&p).unwrap();
-            if text.contains("Self-test: verdict in RESULT") {
+            // A screenshot test ships reference PNGs; every other test is a self-test (one,
+            // merge-delivery-replant, says so only through its OBSERVED/EXPECTED notes).
+            if !p.with_file_name(format!("{}_ntsc.png", name.trim_end_matches(".asm"))).exists() {
                 out.push(format!("{}/{}", sub.file_name().unwrap().to_string_lossy(), name.trim_end_matches(".asm")));
             }
         }

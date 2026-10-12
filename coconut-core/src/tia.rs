@@ -28,8 +28,8 @@
 //! # HMOVE
 //!
 //! The strobe sets every object's motion latch, loads a ripple counter with 15 and sets the comb
-//! latch (horizontal blank ends at 76 instead of 68 on a line that starts with it set, the comb is
-//! cleared at clock 225). Motion steps fall on a grid fixed to the line (clocks 1, 5, ... 225),
+//! latch (horizontal blank ends at 76 instead of 68 when the latch is set by clock 64; the latch
+//! clears at clock 225). Motion steps fall on a grid fixed to the line (clocks 1, 5, ... 225),
 //! starting at the first slot at least 7 clocks after the write. At each step an object whose
 //! latch is still set is cleared if the ripple counter equals its HM nibble with the low three bits
 //! inverted, otherwise it takes a motion pulse; then the counter counts down. After it reaches 0 it
@@ -99,6 +99,8 @@ pub const START_DELAY: [u8; 3] = [2, 3, 4]; // missile/ball, player, stretched p
 const STEP_PHASE: u32 = 1;
 /// The comb latch clears at this clock (an HMOVE landing here or later combs the next line).
 const COMB_CLEAR: u32 = 225;
+/// The clock at which the end of horizontal blank samples the comb latch.
+const COMB_DECIDE: u32 = 64;
 
 /// Collision latch bits (CXM0P..CXPPMM, D7 then D6 of each register, in order).
 const CX_M0P1: u16 = 1 << 0;
@@ -226,20 +228,26 @@ pub struct Tia {
     pub wsync: bool,
     /// Horizontal blank is on (the line start to clock 68, or 76 after an HMOVE).
     hblank: bool,
-    /// The HMOVE comb latch (extends this line's horizontal blank if set at clock 68).
+    /// The HMOVE comb latch, and whether this line's blank was extended by it (sampled at 64).
     comb: bool,
+    combing: bool,
     /// HMOVE: the ripple counter, whether it is counting, the first clock it may step at, and
     /// each object's motion latch.
     ripple: u8,
     ripple_running: bool,
     ripple_from: u64,
     motion: [bool; 5],
+    /// The HMxx nibbles as sampled three clocks before each step slot: each step compares
+    /// against these.
+    hm_latched: [u8; 5],
     objects: [Object; 5],
     /// Player graphics: new and old (VDELPx) latches; the ball's enable, new and old.
     grp_new: [u8; 2],
     grp_old: [u8; 2],
     enabl_new: bool,
     enabl_old: bool,
+    /// The playfield bit of the current 4-clock cell.
+    pf_cell: bool,
     /// Collision latches (`CX_*` bits).
     collisions: u16,
     /// The frame being drawn and the last finished one: palette indices, `WIDTH` a line.
@@ -280,15 +288,18 @@ impl Tia {
             wsync: false,
             hblank: true,
             comb: false,
+            combing: false,
             ripple: 15,
             ripple_running: false,
             ripple_from: 0,
             motion: [false; 5],
+            hm_latched: [0; 5],
             objects: [Object::new(); 5],
             grp_new: [0; 2],
             grp_old: [0; 2],
             enabl_new: false,
             enabl_old: false,
+            pf_cell: false,
             collisions: 0,
             back: blank_frame(),
             front: blank_frame(),
@@ -517,13 +528,16 @@ impl Tia {
         }
     }
 
-    /// One HMOVE step slot: compare, pulse, count.
+    /// One HMOVE step slot: compare, pulse, count. Each comparison reads the motion value sampled
+    /// three clocks before the slot, not the live register (missingno-vcs-tests hmove-stuck-latch,
+    /// hmove-rewrite-race, hmove-stuck-release), so a rewrite landing just before a slot can dodge
+    /// the clear step and jam the latch.
     #[inline]
     fn hmove_step(&mut self) -> [bool; 5] {
         let mut pulse = [false; 5];
         for (o, p) in pulse.iter_mut().enumerate() {
             if self.motion[o] {
-                let target = (self.regs[HMP0 as usize + o] >> 4) ^ 7;
+                let target = self.hm_latched[o] ^ 7;
                 if self.ripple == target {
                     self.motion[o] = false;
                 } else {
@@ -547,7 +561,12 @@ impl Tia {
     #[inline]
     fn step_clock(&mut self) {
         let h = self.hpos;
-        if h == HBLANK_CLOCKS && !self.comb {
+        // The end of horizontal blank is decoded at clock 64: an HMOVE latched by then extends
+        // the blank to 76 (the comb); one written later (clock 66) does not.
+        if h == COMB_DECIDE {
+            self.combing = self.comb;
+        }
+        if h == HBLANK_CLOCKS && !self.combing {
             self.hblank = false;
         }
         if h == HBLANK_CLOCKS + 8 {
@@ -557,6 +576,11 @@ impl Tia {
             self.comb = false;
         }
         // HMOVE motion pulses on the line's step grid.
+        if h % 4 == (STEP_PHASE + 1) % 4 {
+            for o in 0..5 {
+                self.hm_latched[o] = self.regs[HMP0 as usize + o] >> 4;
+            }
+        }
         let pulse = if h % 4 == STEP_PHASE && self.clock >= self.ripple_from && (self.ripple_running || self.motion.iter().any(|&m| m)) {
             self.hmove_step()
         } else {
@@ -599,7 +623,13 @@ impl Tia {
         if self.lit(BL) {
             src |= S_BL;
         }
-        if visible && self.playfield(x) {
+        // The playfield is serialised a cell (4 clocks) at a time: the register bit is read at
+        // the cell's first clock and held for the cell (missingno-vcs-tests midline-pf). Which
+        // clock of the cell samples it is an M7 calibration.
+        if visible && x % 4 == 0 {
+            self.pf_cell = self.playfield(x);
+        }
+        if visible && self.pf_cell {
             src |= S_PF;
         }
         if !vblank {

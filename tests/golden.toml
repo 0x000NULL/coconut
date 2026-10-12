@@ -1,0 +1,235 @@
+# Test-ROM screenshot goldens (coconut-test/tests/golden.rs): each ROM runs with its input script
+# from tests/inputs/, and the frame's xxh3 at each shot must match. A hash is pinned only after the
+# reviewer has reviewed the PNG (`COCONUT_GOLDEN_RECORD=1` writes them to target/golden/); a
+# shot marked `pending` is printed, not checked. `path` is relative to COCONUT_TESTS_DIR, or to the
+# repository with `in_repo = true` (Coconut's own ROMs in tests/roms/bin).
+#
+# missingno-vcs-tests' screenshot tests are judged by eye against each test's header (which states
+# the expected columns), never against the suite's reference PNGs (another emulator's renders;
+# docs/CLEAN-ROOM.md). NTSC builds; PAL and SECAM in M7.
+
+# Coconut's own hello (tests/roms/hello): bands, playfield text, the ball. The apps' golden (M6).
+[[program]]
+name = "hello"
+path = "tests/roms/bin/hello.a26"
+in_repo = true
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "calibration"
+path = "missingno-vcs-tests/roms/harness/calibration_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "colors"
+path = "missingno-vcs-tests/roms/tia-render/colors_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "draw-delay"
+path = "missingno-vcs-tests/roms/tia-render/draw-delay_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "object-priority"
+path = "missingno-vcs-tests/roms/tia-render/object-priority_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "pf-priority"
+path = "missingno-vcs-tests/roms/tia-render/pf-priority_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "score-mode"
+path = "missingno-vcs-tests/roms/tia-render/score-mode_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-comb"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-comb_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-late"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-late_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-line-end"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-line-end_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-live-reach"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-live-reach_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-live-seam"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-live-seam_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-rewrite-race"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-rewrite-race_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-strobe-line"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-strobe-line_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-grid"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-grid_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-latch"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-latch_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-player"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-player_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-release"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-release_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-straddle"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-straddle_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-stretch"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-stretch_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-stuck-widths"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-stuck-widths_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "hmove-values"
+path = "missingno-vcs-tests/roms/tia-timing/hmove-values_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "midline-color"
+path = "missingno-vcs-tests/roms/tia-timing/midline-color_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "midline-grp"
+path = "missingno-vcs-tests/roms/tia-timing/midline-grp_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "midline-pf"
+path = "missingno-vcs-tests/roms/tia-timing/midline-pf_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "midline-resp"
+path = "missingno-vcs-tests/roms/tia-timing/midline-resp_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "midline-vblank"
+path = "missingno-vcs-tests/roms/tia-timing/midline-vblank_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
+
+[[program]]
+name = "nusiz-draw"
+path = "missingno-vcs-tests/roms/tia-timing/nusiz-draw_ntsc.a26"
+frames = 60
+shot = [
+    { frame = 60, name = "screen", pending = "M2 review" },
+]
