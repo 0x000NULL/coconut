@@ -487,12 +487,10 @@ impl Tia {
         let mut ob = self.objects[o];
         let swallowed = ob.swallow == 1;
         ob.swallow = ob.swallow.saturating_sub(1);
-        if ob.scan != IDLE {
-            if !swallowed {
-                ob.scan += 1;
-                if ob.scan >= len {
-                    ob.scan = IDLE;
-                }
+        if ob.scan != IDLE && !swallowed {
+            ob.scan += 1;
+            if ob.scan >= len {
+                ob.scan = IDLE;
             }
         }
         if ob.pipe > 0 {
@@ -555,7 +553,7 @@ impl Tia {
             1 => ob.scan == 0 || phase == 1,
             2 => {
                 let bit = ob.scan / 2;
-                ob.scan % 2 == 0 && if bit < 3 { bit == 1 } else { phase == 3 }
+                ob.scan.is_multiple_of(2) && if bit < 3 { bit == 1 } else { phase == 3 }
             }
             _ => false,
         }
