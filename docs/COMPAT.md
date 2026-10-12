@@ -31,7 +31,7 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | TIA audio by ear (Pitfall!, River Raid) | FLACs for the listening pass (`coconut-test --wav`, tests/inputs/listen-*.toml) | M4: sent for review |
 | DPC music by ear (Pitfall II) | `listen-pitfall2.toml`, `target/listen/coconut-m5-pitfall2.flac` | M5: sent for review |
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 16 pinned, PASS; 12 held `pending = "M7: ..."` (below) |
-| CORE-ABI v1.3 for the apps: NULL safety, frames, 48 kHz audio, states, refusals, the switches on the mask, paddles on the axes (Kaboom!), the frontend's window byte for byte | coconut-ffi/tests/abi.rs (docs/ffi-v1.3.md) | PASS (9); the golden awaits review |
+| CORE-ABI v1.3 for the apps: NULL safety, frames, 48 kHz audio, states, refusals, the switches on the mask, paddles on the axes (Kaboom!), the frontend's window byte for byte | coconut-ffi/tests/abi.rs (docs/ffi-v1.3.md) | PASS (9); golden `cabe7fa3072195f8` pinned (hello, 60 frames) |
 | Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 17 pinned, PASS (Pitfall II and Kaboom! with the paddle reviewed at M5) |
 
 ## CPU
@@ -106,6 +106,11 @@ Held with `pending = "M7: ..."` (hash recorded, not checked), to be re-reviewed 
 - TIA writes land at the end of the CPU cycle; reads drive only D7-D6 (collisions) or D7 (inputs).
 
 ## The picture
+
+The apps (coconut-ffi) get the same fixed window as the desktop, 160 x 206 NTSC (PAL / SECAM
+160 x 250 from M7, fixed at create), not each frame's own height as first specified: games
+choose their line counts and some change them between screens, so the whole frame would show
+VBLANK and jump in size. Approved at M6 (docs/ffi-v1.3.md).
 
 The core's frame runs from one VSYNC to the next (262 lines on NTSC, VBLANK and overscan
 included); goldens hash all of it. The frontend shows a fixed window anchored at the VSYNC, so a

@@ -7,8 +7,9 @@ use std::ptr::{null, null_mut};
 const HELLO: &[u8] = include_bytes!("../../tests/roms/bin/hello.a26");
 
 /// The ABI golden: hello.a26 through `fb_coconut_create`, 60 `run_frame` calls with no input,
-/// FNV-1a 64 of the 160 x 206 x 4 framebuffer bytes (docs/ffi-v1.3.md).
-const GOLDEN: &str = "pending review";
+/// FNV-1a 64 of the 160 x 206 x 4 framebuffer bytes (docs/ffi-v1.3.md; approved
+/// 2026-10-12).
+const GOLDEN: &str = "cabe7fa3072195f8";
 
 fn fnv1a(bytes: &[u8]) -> u64 {
     bytes.iter().fold(0xcbf2_9ce4_8422_2325, |h, &b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3))
@@ -117,9 +118,7 @@ fn the_golden() {
         // the raw frame for review (ffmpeg -f rawvideo -pix_fmt rgba -s 160x206)
         std::fs::write(std::path::Path::new(&dir).join("ffi-hello-60.rgba"), frame(c)).unwrap();
     }
-    if GOLDEN != "pending review" {
-        assert_eq!(h, GOLDEN);
-    }
+    assert_eq!(h, GOLDEN);
     // the frame is the desktop frontend's window: the same lines of the same frame
     let mut a = coconut_core::Atari::from_image(HELLO).unwrap();
     for _ in 0..60 {

@@ -2,8 +2,8 @@
 
 Coconut (Atari 2600, Fruit Basket No. 22) on CORE-ABI as fruit-basket-ios `docs/CORE-ABI.md`
 defines it, prefix `fb_coconut_`. **No new ABI**: everything below uses calls and types that v1.0,
-v1.1 and v1.3 already froze. This document only says what they mean for a 2600. Draft for the
-review (M6); the golden waits on the same review.
+v1.1 and v1.3 already froze. This document only says what they mean for a 2600. Accepted as
+written on 2026-10-12 (M6), with the golden.
 
 Coconut implements all of v1.0 and v1.1, and of v1.3 the 4:3 flag and `set_axes`;
 `fb_coconut_abi_minor()` returns 3. It exports none of v1.2 (one screen, no touch, no lid) and
@@ -25,7 +25,8 @@ exports.
 | `sram_*` | the 2600 keeps no saves: `sram_size` 0, `sram_read` 0, `sram_write` `FB_ERR_SAVE` (`FB_ERR_ARG` for NULL), `sram_dirty` false |
 | `state_*` | Coconut's own format: `CCNT`, version (3), the cartridge's FNV-1a 64, then the machine (about 51 KB with hello: mostly the TIA's last frame; no ROM). Another cartridge's, another version's or garbage is `FB_ERR_STATE` and changes nothing |
 
-**Why a fixed 160 x 206 and not each frame's own height.** A 2600 game sets its own line count
+**Why a fixed 160 x 206 and not each frame's own height.** This is a deliberate deviation from the
+original specification's "a 160-wide frame at its per-frame height", approved 2026-10-12. A 2600 game sets its own line count
 by when it strobes VSYNC: about 262 NTSC, but anything from about 250 to 280 happens, and some
 games change it between screens. Handing the app the whole frame would put VBLANK's black
 lines in the picture and make it jump whenever the count changes. A television shows a fixed
@@ -82,10 +83,18 @@ does; the framebuffer is the desktop window byte for byte. `cargo check --target
 aarch64-apple-ios`, `aarch64-apple-ios-sim` and `aarch64-linux-android` pass (CI builds the iOS
 targets and checks Android).
 
+## The garbage-ROM case
+
+**The apps' garbage-ROM test:** for Coconut, 4096 zero bytes are `FB_ERR_ROM` (NULL returned),
+because their reset vector $0000 points outside the cartridge. Any size a scheme fits is
+otherwise a valid 2600 image, so the reset vector is the check. Pear, by contrast, created a core
+from that input, so app tests that add Coconut must expect `FB_ERR_ROM` here.
+
 ## The golden
 
 Coconut's own `tests/roms/bin/hello.a26` (MIT; the apps' CIs bundle it) through
 `fb_coconut_create`, then 60 `fb_coconut_run_frame` calls with no input. The frame is 160 x 206,
 and the FNV-1a 64 (offset basis cbf29ce484222325, prime 100000001b3) of its 160 x 206 x 4
-framebuffer bytes is **`cabe7fa3072195f8`**, pending review: twelve
-background bands, HELLO twice in the playfield, the ball at its start.
+framebuffer bytes is **`cabe7fa3072195f8`** (approved 2026-10-12): twelve background bands,
+HELLO twice in the playfield, the ball at its start. `tests/abi.rs` also checks the frame is the
+desktop frontend's window of the same machine byte for byte.
