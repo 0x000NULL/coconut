@@ -5,8 +5,8 @@
 //! hues 1-15 are fixed phase delays of the colour burst (1 = gold, the burst's own phase, then
 //! orange, red, purple, blue, turquoise, green, back to light orange), with eight luminance steps
 //! each. Coconut models that as a YUV vector turning a fixed step per hue (see [`ntsc`]); PAL
-//! follows the same idea with its own hue order, and SECAM ignores the hue and shows eight fixed
-//! colours by luminance. The constants are Coconut's own choices; COMPAT "Palettes" records them.
+//! follows the same idea with its own hue order (measured from a real-console capture), and SECAM
+//! ignores the hue and shows eight primaries by luminance. The constants are Coconut's own choices; COMPAT "Palettes" records them.
 
 /// Video standards.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
@@ -46,35 +46,36 @@ pub fn ntsc() -> [[u8; 3]; 128] {
     p
 }
 
-/// PAL: hues 0, 1, 14 and 15 are grey; 2-13 step round the circle 30 degrees at a time, starting
-/// at gold.
+/// PAL: hues 0, 1, 14 and 15 are grey. Hues 2-13 come in pairs mirrored about the U axis (PAL's
+/// alternating V phase): an even hue sits at 180 - theta degrees and the odd hue after it at
+/// 180 + theta, theta growing from 49.5 degrees (hues 2/3: gold and green) by 24.3 a pair to
+/// 171 (hues 12/13: violet and blue). Measured from missingno-vcs-tests' real-console capture
+/// colors_pal_capture.png (COMPAT "Palettes"); the saturation is NTSC's, not the capture's.
 pub fn pal() -> [[u8; 3]; 128] {
     let mut p = [[0u8; 3]; 128];
     for (i, c) in p.iter_mut().enumerate() {
         let (hue, lum) = (i >> 3, i & 7);
         *c = match hue {
             0 | 1 | 14 | 15 => yuv(luma(lum), 0.0, 0.0),
-            h => yuv(luma(lum), 180.0 - (h as f64 - 2.0) * 30.0, 0.21),
+            h => {
+                let theta = 49.5 + ((h - 2) / 2) as f64 * 24.3;
+                let deg = if h % 2 == 0 { 180.0 - theta } else { 180.0 + theta };
+                yuv(luma(lum), deg, 0.21)
+            }
         };
     }
     p
 }
 
-/// SECAM: eight colours by luminance, whatever the hue.
+/// SECAM: eight colours by luminance, whatever the hue, in the order public hardware write-ups
+/// give (black, blue, red, magenta, green, cyan, yellow, white): luminance bit 0 is blue, bit 1
+/// red and bit 2 green, each fully on or off.
 pub fn secam() -> [[u8; 3]; 128] {
-    const C: [[u8; 3]; 8] = [
-        [0x00, 0x00, 0x00],
-        [0x21, 0x21, 0xFF],
-        [0xF0, 0x3C, 0x79],
-        [0xFF, 0x50, 0xFF],
-        [0x7F, 0xFF, 0x00],
-        [0x7F, 0xFF, 0xFF],
-        [0xFF, 0xFF, 0x3F],
-        [0xFF, 0xFF, 0xFF],
-    ];
     let mut p = [[0u8; 3]; 128];
     for (i, c) in p.iter_mut().enumerate() {
-        *c = C[i & 7];
+        let l = i & 7;
+        let on = |bit: usize| if l >> bit & 1 != 0 { 0xFF } else { 0x00 };
+        *c = [on(1), on(2), on(0)];
     }
     p
 }
@@ -104,5 +105,22 @@ mod tests {
         assert!(blue[2] > blue[0] && blue[2] > blue[1]);
         let green = p[12 << 3 | 4];
         assert!(green[1] > green[0] && green[1] > green[2]);
+    }
+
+    #[test]
+    fn pal_pairs_mirror_and_secam_is_eight_primaries() {
+        let p = pal();
+        for hue in [0, 1, 14, 15] {
+            assert!(p[hue << 3 | 5].iter().all(|&c| c == p[hue << 3 | 5][0]), "hue {hue} is grey");
+        }
+        // the capture's order: 2 gold/orange, 3 green, 8 magenta, 9 cyan-blue, 13 blue
+        let at = |h: usize| p[h << 3 | 4];
+        assert!(at(2)[0] > at(2)[2] && at(2)[1] > at(2)[2], "{:?}", at(2));
+        assert!(at(3)[1] > at(3)[0] && at(3)[1] > at(3)[2], "{:?}", at(3));
+        assert!(at(8)[0] > at(8)[1] && at(8)[2] > at(8)[1], "{:?}", at(8));
+        assert!(at(13)[2] > at(13)[0] && at(13)[2] > at(13)[1], "{:?}", at(13));
+        let s = secam();
+        assert_eq!(&s[..8], &[[0, 0, 0], [0, 0, 255], [255, 0, 0], [255, 0, 255], [0, 255, 0], [0, 255, 255], [255, 255, 0], [255, 255, 255]]);
+        assert_eq!(s[0x5B >> 1], s[5], "hue is ignored");
     }
 }

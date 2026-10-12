@@ -31,10 +31,19 @@ struct Args {
     /// Print a trace line for each of the first N instructions.
     #[arg(long)]
     trace: Option<u64>,
+    /// The video standard: ntsc (default), pal or secam (the palette and the audio clock).
+    #[arg(long, default_value = "ntsc")]
+    tv: String,
 }
 
 fn run(args: &Args) -> anyhow::Result<bool> {
     let mut a = coconut_test::open(&args.rom)?;
+    a.set_tv(match args.tv.to_ascii_lowercase().as_str() {
+        "ntsc" => coconut_core::TvType::Ntsc,
+        "pal" => coconut_core::TvType::Pal,
+        "secam" => coconut_core::TvType::Secam,
+        other => anyhow::bail!("--tv {other}: ntsc, pal or secam"),
+    });
     println!("{}\tscheme={}\tsize={}", args.rom.display(), a.bus.cart.scheme.name(), coconut_test::load_rom(&args.rom)?.len());
     if let Some(n) = args.trace {
         let mut b = a.clone();

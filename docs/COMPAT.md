@@ -229,8 +229,25 @@ scripts take `paddle = N` on a step and the `PADDLE_FIRE` button.
 Computed (`coconut-core/src/palette.rs`): NTSC hue 1 (gold) at 160 degrees in the UV plane, each
 hue 360/14 degrees later, saturation 0.21, eight luminance steps from Y 0.03 to 0.93. Tuned in M2
 so the Stella Programmer's Guide's colour names fall in place (2 orange, 4 pink, 5 purple, 7-8
-blue, 10 turquoise, 12 green); the titles read right on the reviewed M2 sheet. PAL and SECAM are
-provisional until M7.
+blue, 10 turquoise, 12 green); the titles read right on the reviewed M2 sheet.
+
+PAL (M7): hues 0, 1, 14 and 15 grey; hues 2-13 in pairs mirrored about the U axis (PAL's
+alternating V phase), the even hue at 180 - theta degrees and the odd one at 180 + theta, theta
+from 49.5 degrees (hues 2/3, gold and green) up 24.3 a pair to 171 (12/13, violet and blue).
+Measured from missingno-vcs-tests' `colors_pal_capture.png`, an RF capture of a real PAL console
+(hardware evidence, not another emulator's render): each hue band's most saturated row,
+converted to YUV. The measured angles were 129, 110, 93, 63, 25, 3 (even) and 228, 246, 266,
+298, 326, 345 (odd); the model is their straight-line fit. The capture's saturation (about 0.42)
+is about twice NTSC's reviewed 0.21, most likely the capture chain; PAL keeps 0.21. Same
+luminance steps as NTSC.
+
+SECAM (M7): the hue is ignored; luminance picks one of eight colours in the order public
+hardware write-ups give (black, blue, red, magenta, green, cyan, yellow, white), computed as
+full primaries: luminance bit 0 is blue, bit 1 red, bit 2 green. This replaces an M0 table whose
+values had no recorded source (CLEAN-ROOM "Exposures").
+
+`coconut-test --tv pal|secam` renders a build under its standard; the missingno self-tests run
+their PAL and SECAM builds under PAL and SECAM.
 
 ## Titles
 
