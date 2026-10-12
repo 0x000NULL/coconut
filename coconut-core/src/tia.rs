@@ -479,14 +479,17 @@ impl Tia {
 
     /// One motion clock for object `o`: serialiser, start pipeline, counter and decodes, and a
     /// pending reset's plant.
-    #[inline]
+    #[inline(always)]
     fn motion_clock(&mut self, o: usize) {
         let len = self.draw_len(o);
         let delay = self.start_delay(o);
         let clock = self.clock;
         let mut ob = self.objects[o];
-        let swallowed = ob.swallow == 1;
-        ob.swallow = ob.swallow.saturating_sub(1);
+        let mut swallowed = false;
+        if ob.swallow != 0 {
+            ob.swallow -= 1;
+            swallowed = ob.swallow == 0;
+        }
         if ob.scan != IDLE && !swallowed {
             ob.scan += 1;
             if ob.scan >= len {
@@ -669,6 +672,40 @@ impl Tia {
         pulse
     }
 
+    /// The object clocks of a clock carrying HMOVE pulses. A pulse in HBLANK is a real motion
+    /// clock; one in the visible span merges with the object's own clock: the counter moves once,
+    /// and a player's pattern scan may take the merged pulse's second advance (`merged_advance`,
+    /// returned here and applied after this clock's pixel), or a missile's dot widen or vanish.
+    #[cold]
+    #[inline(never)]
+    fn pulsed_clocks(&mut self, pulse: [bool; 5]) -> [bool; 2] {
+        let mut second = [false; 2];
+        for (o, &p) in pulse.iter().enumerate() {
+            if !self.hblank || p {
+                let phase = self.objects[o].counter % 4;
+                self.motion_clock(o);
+                if p && !self.hblank && o <= P1 {
+                    second[o] = self.merged_advance(o, phase);
+                }
+                if p && !self.hblank && (o == M0 || o == M1) {
+                    self.merged_missile(o);
+                }
+            }
+        }
+        second
+    }
+
+    /// The second advances taken by the players' pattern scans this clock.
+    #[cold]
+    #[inline(never)]
+    fn second_advances(&mut self, second: [bool; 2]) {
+        for (o, &take) in second.iter().enumerate() {
+            if take {
+                self.advance_scan(o);
+            }
+        }
+    }
+
     #[inline]
     fn step_clock(&mut self) {
         let h = self.hpos;
@@ -697,22 +734,19 @@ impl Tia {
         } else {
             [false; 5]
         };
-        let mut second = [false; 2];
-        for (o, &p) in pulse.iter().enumerate() {
-            // A pulse in the visible span merges with the object's own clock: the counter moves
-            // once, and a player's pattern scan may take the merged pulse's second advance
-            // (`merged_advance`), applied after this clock's pixel.
-            if !self.hblank || p {
-                let phase = self.objects[o].counter % 4;
-                self.motion_clock(o);
-                if p && !self.hblank && o <= P1 {
-                    second[o] = self.merged_advance(o, phase);
-                }
-                if p && !self.hblank && (o == M0 || o == M1) {
-                    self.merged_missile(o);
+        // Most clocks carry no pulse: every object just takes its own clock outside HBLANK. A
+        // clock with a pulse (HMOVE lines only) takes the slow path, kept out of line so the
+        // common clock stays small (M8 speed).
+        let second = if pulse == [false; 5] {
+            if !self.hblank {
+                for o in 0..5 {
+                    self.motion_clock(o);
                 }
             }
-        }
+            [false; 2]
+        } else {
+            self.pulsed_clocks(pulse)
+        };
         // RESMPx: while set, the missile is kept at its player's position (planted when the
         // player's serialiser starts its third pattern bit).
         for p in 0..2 {
@@ -763,10 +797,8 @@ impl Tia {
                 self.back[line * WIDTH + x as usize] = c;
             }
         }
-        for (o, &take) in second.iter().enumerate() {
-            if take {
-                self.advance_scan(o);
-            }
+        if second != [false; 2] {
+            self.second_advances(second);
         }
         if h.is_multiple_of(crate::audio::AUDIO_CLOCK_EVERY) {
             self.audio.clock();
