@@ -41,6 +41,8 @@ STATUS = {
     "kaboom": ("boots", "title screen"),
     "kaboom-paddle": ("in-game", "the paddle: buckets hard right and left, a catch scored, a miss"),
     "pitfall2": ("in-game", "the jungle, the bat and the underground river (DPC, its music)"),
+    "river-raid-play": ("in-game", "flying, speeding up, a life lost at 860 points"),
+    "solaris-play": ("in-game", "the start on a planet, warp flight through space, a planet run (F6)"),
 }
 
 
