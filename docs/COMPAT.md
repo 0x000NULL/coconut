@@ -5,10 +5,13 @@ in `tests/golden.toml` (test ROMs) and `tests/compat.toml` (titles, with xxh3 fr
 after scripted input); a golden is pinned only after review of a contact
 sheet of the PNGs. The PNGs of commercial titles are never committed.
 
-**Summary (2026-10-12, M1):** the 6507 passes the SingleStepTests 6502 heads (244,000 cases, every
-opcode but the 12 KILs) and Dormann's functional test; the RIOT passes all 11 of
-missingno-vcs-tests' RIOT self-tests. The TIA has timing, VSYNC/VBLANK, WSYNC, the background and
-the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4) are to come.
+**Summary (v1.0.0, 2026-10-13):** the 6507 passes the SingleStepTests 6502 heads (244,000 cases,
+every opcode but the 12 KILs) and Dormann's functional test. 82 missingno-vcs-tests self-tests
+pass in their NTSC, PAL and SECAM builds; 15 do not (14 schemes outside v1.0, and
+merge-delivery-replant), each with its cause in the M7 failure register. 25 screenshot goldens and
+23 title checkpoints pass; the 7 exit titles play (all in-game on the site's compat list), and the
+speed gate passed on the A18 Pro and on x86-64. The listening pass found the sound good; the
+hand-play is owed (waived for the tag).
 
 ## The suite
 
@@ -17,7 +20,7 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | CPU unit tests (RMW dummy write, page-cross read, BRK, decimal ADC/SBC) | coconut-core `cpu::tests` | PASS |
 | SingleStepTests 6502 (first 1000 cases of each of 244 opcodes; registers, RAM, every bus cycle) | coconut-test/tests/singlestep.rs | PASS, 244,000 cases. `COCONUT_SST_FULL=1` (full clone) runs all 10,000 a file |
 | Klaus Dormann 6502 functional test (decimal mode on) | coconut-test/tests/dormann.rs | PASS (success trap $3469 after 30,646,177 instructions) |
-| missingno-vcs-tests self-tests (NTSC builds; RAM verdicts) | coconut-test/tests/missingno.rs + tests/missingno.toml | 77 gated passes, 20 pending (6 M7 merged HMOVE pulses, 14 schemes outside v1.0), 0 failing |
+| missingno-vcs-tests self-tests (NTSC builds; RAM verdicts) | coconut-test/tests/missingno.rs + tests/missingno.toml | 82 gated passes in all three regions (NTSC, PAL, SECAM builds), 0 failing; 15 not gated (14 schemes outside v1.0, merge-delivery-replant: the M7 failure register) |
 | RIOT unit tests (timer start and underflow, ports) | coconut-core `riot::tests` | PASS |
 | Bankswitch detection (sizes, signatures, Superchip) | coconut-core `cart::detect::tests` | PASS |
 | Every v1.0 scheme's mapper (E0 slices, 3F residue latch, E7 / FA / Superchip RAM ports, FA's D0 gate, FE's D5 latch, UA, 0840, EF, F0) and the DPC (fetch and wrap, flag edges, RNG law, oscillator period) | coconut-core `cart::tests`, `cart::dpc::tests` | PASS |
@@ -33,6 +36,8 @@ the playfield; players, missiles, the ball, HMOVE, collisions (M2) and sound (M4
 | TIA screenshot goldens (hello + 27 missingno screenshot tests, frame 60) | coconut-test/tests/golden.rs + tests/golden.toml | 25 pinned, PASS; 3 held (hmove-values, hmove-stuck-player, -straddle; the M7 failure register) |
 | CORE-ABI v1.3 for the apps: NULL safety, frames, 48 kHz audio, states, refusals, the switches on the mask, paddles on the axes (Kaboom!), the frontend's window byte for byte | coconut-ffi/tests/abi.rs (docs/ffi-v1.3.md) | PASS (10, PAL included); golden `cabe7fa3072195f8` pinned (hello, 60 frames) |
 | Title checkpoints (scripted input, from COCONUT_ROMS) | coconut-test/tests/compat.rs + tests/compat.toml | 23 pinned, PASS (Pitfall II and Kaboom! with the paddle reviewed at M5); each title's standard (NTSC) and paddle mode checked; River Raid and Solaris play shots pinned at M8 (23 in all) |
+| The speed gate: 7 exit titles, best of two under dist, each ending on its frame hash; p99 <= 16.7 ms and >= 59.92 fps | scripts/bench-m8.sh | PASS on the development PC (x86-64) and on the A18 Pro (worst p99 10.78 ms) |
+| The site's compat list: every compat.toml entry has a STATUS row | `scripts/site-data.py --self-test` (CI) | PASS |
 
 ## CPU
 

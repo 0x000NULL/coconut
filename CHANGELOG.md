@@ -1,9 +1,15 @@
 # Changelog
 
+## Unreleased
+
+- The site's compat list: STATUS rows for the River Raid and Solaris play checkpoints (compat.txt
+  failed to build at v1.0.0); CI runs `scripts/site-data.py --self-test`.
+
 ## v1.0.0 — 2026-10-13
 
 The first release: a cycle-accurate Atari 2600 emulator for Windows, Linux and macOS, and the core
-for the Fruit Basket mobile apps.
+for the Fruit Basket mobile apps. Shipped on the Fruit Basket site feed and in launcher v1.4.0,
+and in the apps (Android v0.6.0, TestFlight 0.8.0).
 
 - M0: the 6507, the RIOT, the cartridge loader with bankswitch detection, and a headless runner.
 - M1: the CPU passes TomHarte's SingleStepTests and Klaus Dormann's functional test; the RIOT's

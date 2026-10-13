@@ -4,8 +4,11 @@ Fruit Basket No. 22: a from-scratch Atari 2600 (VCS) emulator in Rust, written f
 hardware documentation. It plays cartridge images (`.a26`, or a `.zip` holding one); the 2600 has
 no BIOS, so nothing else is needed.
 
-Work in progress; see `PROGRESS.md`. Compatibility is in `docs/COMPAT.md`, and the sources Coconut
-is written from are in `docs/CLEAN-ROOM.md`.
+Version 1.0.0 (2026-10-13). The desktop player for Windows, Linux and macOS is on the Fruit Basket
+site and in its launcher; the Fruit Basket apps for Android and iOS play 2600 cartridges with
+Coconut's core. See `QUICKSTART.md` to play, `CHANGELOG.md` for what changed, `docs/COMPAT.md` for
+every test and title with its result, and `docs/CLEAN-ROOM.md` for the sources Coconut is written
+from. `PROGRESS.md` is the developers' handoff.
 
 ```
 cargo run --profile dist -p coconut-frontend -- game.a26        # play (or no argument: the library)
