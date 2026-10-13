@@ -25,7 +25,12 @@ cartridge has no header and no game code. The status words are the launcher's: p
 in-game, menus, boots, nothing. Nothing here is playable: no game has been finished on Coconut
 (the v1.0 hand-play decides that).
 """
-import argparse, datetime, hashlib, os, subprocess, sys, tomllib, zipfile
+import argparse, datetime, hashlib, os, subprocess, sys, zipfile
+
+try:
+    import tomllib
+except ModuleNotFoundError:  # Python < 3.11 (the CI runner's 3.8): tomli, the same API
+    import tomli as tomllib
 
 root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RANK = {"nothing": 0, "boots": 1, "menus": 2, "in-game": 3, "playable": 4}
