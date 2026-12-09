@@ -8,7 +8,7 @@ Version 1.0.0 (2026-10-13). The desktop player for Windows, Linux and macOS is o
 site and in its launcher; the Fruit Basket apps for Android and iOS play 2600 cartridges with
 Coconut's core. See `QUICKSTART.md` to play, `CHANGELOG.md` for what changed, `docs/COMPAT.md` for
 every test and title with its result, and `docs/CLEAN-ROOM.md` for the sources Coconut is written
-from. `PROGRESS.md` is the developers' handoff.
+from. `CONTRIBUTING.md` covers building, testing and the project's rules.
 
 ```
 cargo run --profile dist -p coconut-frontend -- game.a26        # play (or no argument: the library)
@@ -19,5 +19,6 @@ Keys: arrows = joystick, X or Z = fire, Enter = GAME RESET, Right Shift = GAME S
 the left / right difficulty switch, F8 = TV TYPE, Esc = pause (the pause panel has every console
 switch), F5 / F7 = save / load state. Gamepads work too; everything is rebindable in Settings.
 
-MIT licensed. Atari and Atari 2600 are trademarks of their owners; Coconut is not affiliated with
+MIT licensed (see `LICENSE`). The Fruit Basket and Coconut names, marks and icons are not covered
+by the MIT License; see `NOTICE`. Atari and Atari 2600 are trademarks of their owners; Coconut is not affiliated with
 them.

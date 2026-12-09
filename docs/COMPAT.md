@@ -77,7 +77,7 @@ grow silently.
 
 missingno's `_ntsc.png` references are another emulator's renders and are never used (CLEAN-ROOM).
 Each screenshot test was checked against its own header's description, then reviewed on a contact
-sheet (M2, 592d7c1) and pinned.
+sheet (M2, 6d29c7b) and pinned.
 
 Pinned (match their headers): hello, calibration, colors, draw-delay, object-priority,
 pf-priority, score-mode, hmove-comb, hmove-late, hmove-line-end, hmove-rewrite-race,

@@ -1,0 +1,58 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  test:
+    name: cargo test + test ROMs
+    # GitHub-hosted only: this repository is public and never uses self-hosted runners.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-ios, aarch64-apple-ios-sim, aarch64-linux-android
+          components: rustfmt
+      - uses: Swatinem/rust-cache@v2
+      - name: cargo fmt --check
+        run: cargo fmt --all -- --check
+      - name: System libraries (ALSA, udev) for the frontend
+        run: sudo apt-get update && sudo apt-get install -y libasound2-dev libudev-dev
+      - name: site-data self-test (every compat.toml entry has a STATUS row)
+        run: python3 scripts/site-data.py --self-test
+      - name: Coconut's own test ROMs (dasm 2.20.14.1, SHA-256 pinned) must match the commit
+        run: |
+          sh scripts/build-test-roms.sh
+          git diff --exit-code -- tests/roms/bin
+      - name: Cache the SingleStepTests heads and Dormann (keyed by their pins)
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ runner.temp }}/coconut-tests/65x02-head
+            ${{ runner.temp }}/coconut-tests/dormann
+          key: coconut-tests-${{ hashFiles('scripts/sst-pin.txt', 'scripts/sst-files.txt', 'scripts/fetch-tests.sh') }}
+      - name: Test data (SST 6502 heads, Dormann, missingno-vcs-tests built with the pinned dasm)
+        run: sh scripts/fetch-tests.sh "$RUNNER_TEMP/coconut-tests"
+      - name: cargo test
+        env:
+          COCONUT_TESTS_DIR: ${{ runner.temp }}/coconut-tests
+          COCONUT_TESTS_REQUIRED: "1"
+        run: cargo test --workspace --locked
+      - name: coconut-ffi for iOS (device and simulator)
+        # CORE-ABI: the rlib the Fruit Basket iOS app links must build for both.
+        run: |
+          cargo build --locked -p coconut-ffi --target aarch64-apple-ios
+          cargo build --locked -p coconut-ffi --target aarch64-apple-ios-sim
+      - name: coconut-ffi for Android (check)
+        # Keeps the rlib the Android app links buildable; a check needs no NDK linker.
+        run: cargo check --locked -p coconut-ffi --target aarch64-linux-android
