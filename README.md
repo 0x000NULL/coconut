@@ -1,5 +1,13 @@
 # Coconut
 
+Coconut is an Atari 2600 emulator for Windows, macOS and Linux, part of Fruit Basket: 14 console emulators and one launcher; no BIOS file needed.
+
+<img src="docs/media/hero.gif" alt="Coconut running Pitfall!" width="480">
+
+[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/)
+
+Or download Coconut alone: https://projects.ethanaldrich.net/fruit-basket/coconut/ · Compatibility list: https://projects.ethanaldrich.net/fruit-basket/coconut/compat.txt.html
+
 Fruit Basket No. 22: a from-scratch Atari 2600 (VCS) emulator in Rust, written from public
 hardware documentation. It plays cartridge images (`.a26`, or a `.zip` holding one); the 2600 has
 no BIOS, so nothing else is needed.
