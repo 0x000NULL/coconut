@@ -45,7 +45,7 @@ pub fn load_rom(path: &Path) -> anyhow::Result<Vec<u8>> {
         for ext in [".a26", ".bin"] {
             for i in 0..zip.len() {
                 let mut f = zip.by_index(i)?;
-                if f.name().to_ascii_lowercase().ends_with(ext) {
+                if f.name()?.to_ascii_lowercase().ends_with(ext) {
                     let mut out = Vec::new();
                     std::io::Read::read_to_end(&mut f, &mut out)?;
                     return Ok(out);
