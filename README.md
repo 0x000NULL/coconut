@@ -1,6 +1,6 @@
 # Coconut
 
-Coconut is an Atari 2600 emulator for Windows, macOS and Linux, part of Fruit Basket: 14 console emulators and one launcher; no BIOS file needed.
+Coconut is an Atari 2600 emulator for Windows, macOS and Linux, part of Fruit Basket: 15 console emulators and one launcher; no BIOS file needed.
 
 <img src="docs/media/hero.gif" alt="Coconut running Pitfall!" width="480">
 
