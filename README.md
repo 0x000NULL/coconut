@@ -4,7 +4,7 @@ Coconut is an Atari 2600 emulator for Windows, macOS and Linux, part of Fruit Ba
 
 <img src="docs/media/hero.gif" alt="Coconut running Pitfall!" width="480">
 
-[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/)
+[![Download the Fruit Basket launcher](https://img.shields.io/badge/download-Fruit%20Basket%20launcher-c0392b)](https://projects.ethanaldrich.net/fruit-basket/launcher/) [![Latest release](https://img.shields.io/github/v/release/0x000NULL/coconut?label=release)](https://github.com/0x000NULL/coconut/releases/latest) [![GitHub downloads](https://img.shields.io/github/downloads/0x000NULL/coconut/total?label=GitHub%20downloads)](https://github.com/0x000NULL/coconut/releases) [![License: MIT](https://img.shields.io/github/license/0x000NULL/coconut)](LICENSE)
 
 Or download Coconut alone: https://projects.ethanaldrich.net/fruit-basket/coconut/ · Compatibility list: https://projects.ethanaldrich.net/fruit-basket/coconut/compat.txt.html
 
