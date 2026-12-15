@@ -7,15 +7,15 @@ BIOS, so none is needed. The bankswitching scheme is found from the image itself
 
 ## Run it
 
-- **Windows**: unzip, then double-click `coconut.exe` or run it from a terminal.
-- **macOS** (x64 and arm64): run `tar xzf coconut-*.tar.gz`, then `./coconut`.
+- Windows: unzip, then double-click `coconut.exe` or run it from a terminal.
+- macOS (x64 and arm64): run `tar xzf coconut-*.tar.gz`, then `./coconut`.
   - The binary isn't notarised, so the first launch may need *System Settings › Privacy &
     Security › Open Anyway*.
-- **Linux**: run `tar xzf coconut-*.tar.gz`, then `./coconut`. It needs ALSA (`libasound2`) and an
-  X11 or XWayland display.
+- Linux: run `tar xzf coconut-*.tar.gz`, then `./coconut`. It needs ALSA (`libasound2`) and an X11
+  or XWayland display.
 
-With no arguments the **library** opens. Add your game folder in *Settings › System*, or give it
-on the command line:
+If you run it with no arguments, the library opens. Add your game folder in *Settings › System*,
+or give it on the command line:
 
 ```
 coconut --library "D:\Games\2600"
@@ -30,8 +30,8 @@ panel close the program instead of opening the library.
 
 ## The picture
 
-The lines a television shows of each frame, at 4:3. Integer scaling scales them by whole
-steps.
+The picture is the lines a television shows of each frame, at 4:3. Integer scaling scales them by
+whole steps.
 
 ## Keys (defaults, rebindable in Settings)
 
@@ -47,13 +47,12 @@ Backspace (held) rewind, N frame step (paused), F5 save state, F7 load state, F2
 screen, F8 TV TYPE (colour / B&W), F4 power cycle, F11 full screen, F12 screenshot. The pause
 panel has every switch too.
 
-**Paddles.** When a game reads paddles (Kaboom!, for one), Coconut switches to them by itself
-and says so: the left stick turns the knob (or Left / Right turn it step by step), and Fire is
-the paddle's button.
+When a game reads paddles (Kaboom!, for one), Coconut switches to them by itself and says so. The
+left stick turns the knob (or Left / Right turn it step by step), and Fire is the paddle's button.
 
 ## Files
 
-Save states sit beside the cartridge as `<game>.s<N>.state`, each with a picture; slot 9 is the
+Save states go next to the cartridge as `<game>.s<N>.state`, each with a picture. Slot 9 is the
 resume point. The 2600 keeps no saves of its own.
 
 ## What runs

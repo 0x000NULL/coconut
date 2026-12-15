@@ -1,45 +1,45 @@
 # Contributing to Coconut
 
 Coconut is a from-scratch, cycle-accurate Atari 2600 (VCS) emulator in Rust, Fruit Basket No. 22.
-Its siblings share its layout: Pear and Fig were the templates for the workspace, the test
+The other fruits share its layout. Pear and Fig were the templates for the workspace, the test
 harness, CI, the docs, releases and the FFI, and Crabapple supplied the 6502 (copied, never
-touched). `docs/COMPAT.md` lists every test and title with its result; `docs/CLEAN-ROOM.md`
+touched). `docs/COMPAT.md` lists every test and title with its result, and `docs/CLEAN-ROOM.md`
 records the sources, crates, tools and exposures.
 
 ## Ground rules
 
-- **Clean room.** Coconut is written from the *Stella Programmer's Guide*, Towers' *TIA Hardware
+- Coconut is clean-room. It's written from the *Stella Programmer's Guide*, Towers' *TIA Hardware
   Notes*, the 6502/6507/6532 datasheets, public bankswitching write-ups, AtariAge posts that
   describe hardware (not emulator code), test-ROM sources and TomHarte's SingleStepTests data
   only. The source of Stella, Gopher2600, z26, MAME's a2600, ares, 6502.ts/Stellerator, js2600 or
-  any other 2600 emulator is off-limits: no source, no diffs, no palette tables. A contribution
-  that is derived from one of them cannot be accepted. Every source and exposure is recorded in
-  `docs/CLEAN-ROOM.md`.
-- **missingno-vcs-tests:** gate on the ROMs' own RAM verdicts only; never use its reference PNGs
-  (another emulator's renders) and never open the missingno emulator's repository.
-- **Cartridge images only** (`.a26`, or inside a `.zip`); the 2600 has no BIOS. Bankswitching is
-  detected by size and signature (`cart/detect.rs`); a sha1 override only where heuristics cannot
-  tell, each with a COMPAT note.
-- **No per-game hacks** without a documented justification in `docs/COMPAT.md`.
-- **Gates are gates.** A milestone is done only when its gate passes headless through
-  `cargo test`. Never weaken, skip or special-case a test.
-- **Goldens are pinned only after review** of a contact sheet of the PNGs. Commercial PNGs are
+  any other 2600 emulator is off-limits. That means no source, no diffs and no palette tables. I
+  can't accept a contribution that's derived from one of them. Every source and exposure is
+  recorded in `docs/CLEAN-ROOM.md`.
+- For missingno-vcs-tests, gate on the ROMs' own RAM verdicts only. Don't use its reference PNGs
+  (they're another emulator's renders) and don't open the missingno emulator's repository.
+- Cartridge images only (`.a26`, or inside a `.zip`). The 2600 has no BIOS. Bankswitching is
+  detected by size and signature (`cart/detect.rs`). A sha1 override is used only where the
+  heuristics can't tell, and each one gets a COMPAT note.
+- No per-game hacks without a documented justification in `docs/COMPAT.md`.
+- A milestone is done only when its gate passes headless through `cargo test`. Don't weaken, skip
+  or special-case a test.
+- Goldens are pinned only after a contact sheet of the PNGs has been reviewed. Commercial PNGs are
   never committed.
-- **ROMs are never committed** except Coconut's own (`tests/roms/bin`). `COCONUT_TESTS_DIR` holds
-  the downloaded test ROMs (`scripts/fetch-tests.*`); `COCONUT_ROMS` points at your own copies of
-  the exit carts in `docs/COMPAT.md` (sha1s in its `MANIFEST`). Coconut reads them and never
-  writes beside them; tests that need them skip when the variable is unset.
+- ROMs are never committed except Coconut's own (`tests/roms/bin`). `COCONUT_TESTS_DIR` holds the
+  downloaded test ROMs (`scripts/fetch-tests.*`); `COCONUT_ROMS` points at your own copies of the
+  exit carts in `docs/COMPAT.md` (sha1s in its `MANIFEST`). Coconut only reads them and never
+  writes next to them. Tests that need them are skipped when the variable isn't set.
   `COCONUT_TESTS_REQUIRED=1` turns a skip into a failure (CI sets it).
-- **Branding.** Read `docs/branding/README.txt` before touching any UI, README, icon, window
-  title or about screen: a 16 x 16 sprite, whole-number scales only, never smoothed;
-  Cream/Shade/Ink/Red sprite, Paper/Ink/Seed chrome; Archivo ExtraBold 72% width wordmark;
-  Silkscreen at multiples of 8 px over a game; the mark only where no game is. The names and
-  marks are not MIT-licensed (see `NOTICE`).
-- **Mobile is the long-term target.** iOS forbids a JIT, so the interpreter is the mobile engine.
-  Keep the CPU, the TIA and the bus allocation-free and table-driven.
-- **Speed is judged only under `--profile dist`**, never `--release`.
-- **Formatting:** CI checks `cargo fmt --all -- --check`; run `cargo fmt --all` before committing.
-- **Commits** are signed. Regressions block.
+- Read `docs/branding/README.txt` before touching any UI, README, icon, window title or about
+  screen: a 16 x 16 sprite, whole-number scales only, never smoothed; Cream/Shade/Ink/Red sprite,
+  Paper/Ink/Seed chrome; Archivo ExtraBold 72% width wordmark; Silkscreen at multiples of 8 px
+  over a game; the mark only where no game is. The names and marks are not MIT-licensed (see
+  `NOTICE`).
+- Mobile is the long-term target. iOS forbids a JIT, so the interpreter is the mobile engine. Keep
+  the CPU, the TIA and the bus allocation-free and table-driven.
+- Speed is judged only under `--profile dist`, never `--release`.
+- Formatting: CI checks `cargo fmt --all -- --check`; run `cargo fmt --all` before committing.
+- Commits are signed. A change that causes a regression doesn't go in.
 
 ## Layout
 
