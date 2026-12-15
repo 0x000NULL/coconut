@@ -8,24 +8,25 @@ Coconut is an Atari 2600 emulator for Windows, macOS and Linux, part of Fruit Ba
 
 Or download Coconut alone: https://projects.ethanaldrich.net/fruit-basket/coconut/ · Compatibility list: https://projects.ethanaldrich.net/fruit-basket/coconut/compat.txt.html
 
-Fruit Basket No. 22: a from-scratch Atari 2600 (VCS) emulator in Rust, written from public
-hardware documentation. It plays cartridge images (`.a26`, or a `.zip` holding one); the 2600 has
-no BIOS, so nothing else is needed.
+Coconut is Fruit Basket No. 22. It's a from-scratch Atari 2600 (VCS) emulator in Rust, written from public
+hardware documentation. It plays cartridge images (`.a26`, or a `.zip` with one in it). The 2600 doesn't have a
+BIOS, so you don't need anything else.
 
-Version 1.0.0 (2026-10-13). The desktop player for Windows, Linux and macOS is on the Fruit Basket
-site and in its launcher; the Fruit Basket apps for Android and iOS play 2600 cartridges with
-Coconut's core. See `QUICKSTART.md` to play, `CHANGELOG.md` for what changed, `docs/COMPAT.md` for
-every test and title with its result, and `docs/CLEAN-ROOM.md` for the sources Coconut is written
-from. `CONTRIBUTING.md` covers building, testing and the project's rules.
+Version 1.0.0 came out on 2026-10-13. The desktop player for Windows, Linux and macOS is on the Fruit Basket site
+and in its launcher, and the Fruit Basket apps for Android and iOS play 2600 cartridges with Coconut's core.
+
+To play, see `QUICKSTART.md`. `CHANGELOG.md` has what changed, `docs/COMPAT.md` has every test and title with its
+result, and `docs/CLEAN-ROOM.md` has the sources Coconut is written from. `CONTRIBUTING.md` covers building, testing
+and the project's rules.
 
 ```
 cargo run --profile dist -p coconut-frontend -- game.a26        # play (or no argument: the library)
 cargo run --release -p coconut-frontend -- --headless --frames 60 --dump out.png game.a26
 ```
 
-Keys: arrows = joystick, X or Z = fire, Enter = GAME RESET, Right Shift = GAME SELECT, Q / W =
-the left / right difficulty switch, F8 = TV TYPE, Esc = pause (the pause panel has every console
-switch), F5 / F7 = save / load state. Gamepads work too; everything is rebindable in Settings.
+The arrows are the joystick, and X or Z is fire. Enter is GAME RESET, Right Shift is GAME SELECT, Q / W are the
+left / right difficulty switches, and F8 is TV TYPE. Esc pauses (the pause panel has every console switch), and
+F5 / F7 save and load a state. Gamepads work too, and you can rebind everything in Settings.
 
 MIT licensed (see `LICENSE`). The Fruit Basket and Coconut names, marks and icons are not covered
 by the MIT License; see `NOTICE`. Atari and Atari 2600 are trademarks of their owners; Coconut is not affiliated with
