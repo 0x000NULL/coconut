@@ -3,18 +3,18 @@
 Coconut is a from-scratch, cycle-accurate Atari 2600 (VCS) emulator in Rust, Fruit Basket No. 22.
 The other fruits share its layout. Pear and Fig were the templates for the workspace, the test
 harness, CI, the docs, releases and the FFI, and Crabapple supplied the 6502 (copied, never
-touched). `docs/COMPAT.md` lists every test and title with its result, and `docs/CLEAN-ROOM.md`
+touched). `docs/COMPAT.md` lists every test and title with its result, and `docs/SOURCES.md`
 records the sources, crates, tools and exposures.
 
 ## Ground rules
 
-- Coconut is clean-room. It's written from the *Stella Programmer's Guide*, Towers' *TIA Hardware
+- Coconut is written from the *Stella Programmer's Guide*, Towers' *TIA Hardware
   Notes*, the 6502/6507/6532 datasheets, public bankswitching write-ups, AtariAge posts that
   describe hardware (not emulator code), test-ROM sources and TomHarte's SingleStepTests data
   only. The source of Stella, Gopher2600, z26, MAME's a2600, ares, 6502.ts/Stellerator, js2600 or
   any other 2600 emulator is off-limits. That means no source, no diffs and no palette tables. I
   can't accept a contribution that's derived from one of them. Every source and exposure is
-  recorded in `docs/CLEAN-ROOM.md`.
+  recorded in `docs/SOURCES.md`.
 - For missingno-vcs-tests, gate on the ROMs' own RAM verdicts only. Don't use its reference PNGs
   (they're another emulator's renders) and don't open the missingno emulator's repository.
 - Cartridge images only (`.a26`, or inside a `.zip`). The 2600 has no BIOS. Bankswitching is
@@ -93,7 +93,7 @@ coconut-test/   lib: tests_dir, roms_dir, repo_root, load_rom (.a26/.bin/.zip), 
                 audio_writes.rs / audio_levels.rs / paddle_sweep.rs (a game's sound registers per
                 frame, its writes within a frame, its mixed levels; a paddle game at fixed charge
                 times)
-coconut-frontend/ bin `coconut` on basket v0.6.0, a copy of Fig's frontend (CLEAN-ROOM): library,
+coconut-frontend/ bin `coconut` on basket v0.6.0, a copy of Fig's frontend (SOURCES): library,
                 game window + pause panel (with the console's switches: Select / Reset pressed for
                 PANEL_PRESS_FRAMES and play on; TV TYPE; both difficulties), state slots (`CCNT`,
                 slot 9 = resume, beside the cartridge), settings, couch mode, rewind, run-ahead,

@@ -75,7 +75,7 @@ grow silently.
 
 ### Screenshot tests
 
-missingno's `_ntsc.png` references are another emulator's renders and are never used (CLEAN-ROOM).
+missingno's `_ntsc.png` references are another emulator's renders and are never used (SOURCES).
 Each screenshot test was checked against its own header's description, then reviewed on a contact
 sheet (M2, 6d29c7b) and pinned.
 
@@ -254,7 +254,7 @@ preferred) and the part varies cart to cart, so the value is fitted: the music's
 periods (Top + 1 = 60, 64, 72, 81, 86, 91, 96, 108, 121, 128, 144, 152, 161, 181, 215) land on
 equal temperament at A440 to 5.6 cents RMS at this clock (an E-major scale, A at 110.1 and
 218.9 Hz). In-tune clocks repeat every semitone; 19,921 Hz is the one nearest the ~20 kHz an
-AtariAge hardware thread reports (CLEAN-ROOM). The listening pass (2026-10-12) found the
+AtariAge hardware thread reports (SOURCES). The listening pass (2026-10-12) found the
 music good, so the fit stays.
 
 ## Paddles
@@ -293,7 +293,7 @@ luminance steps as NTSC.
 SECAM (M7): the hue is ignored; luminance picks one of eight colours in the order public
 hardware write-ups give (black, blue, red, magenta, green, cyan, yellow, white), computed as
 full primaries: luminance bit 0 is blue, bit 1 red, bit 2 green. This replaces an M0 table whose
-values had no recorded source (CLEAN-ROOM "Exposures").
+values had no recorded source (SOURCES "Exposures").
 
 Both hosts pick NTSC or PAL by the frames a game draws (`host::probe_standard`: a copy of the
 machine runs 120 frames with no input; a median of 290 lines or more is PAL), which sets the

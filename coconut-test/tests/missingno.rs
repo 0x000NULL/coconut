@@ -1,7 +1,7 @@
 //! ajoneil/missingno-vcs-tests (MIT), built by scripts/fetch-tests.*: the self-tests, judged by
 //! their own verdict in RAM (`$80` = $A5 pass / $5A fail, `$81` the failing check, `$82`/`$83`
 //! observed/expected). Only those verdicts are used. The suite's reference PNGs are another
-//! emulator's renders and are never an oracle here (docs/CLEAN-ROOM.md); its screenshot tests get
+//! emulator's renders and are never an oracle here (docs/SOURCES.md); its screenshot tests get
 //! Coconut's own reviewed goldens in tests/golden.toml instead.
 //!
 //! `tests/missingno.toml` gives every self-test a status: `"pass"` (gated: it must pass) or a

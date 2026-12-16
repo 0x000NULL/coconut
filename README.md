@@ -16,7 +16,7 @@ Version 1.0.0 came out on 2026-10-13. The desktop player for Windows, Linux and 
 and in its launcher, and the Fruit Basket apps for Android and iOS play 2600 cartridges with Coconut's core.
 
 To play, see `QUICKSTART.md`. `CHANGELOG.md` has what changed, `docs/COMPAT.md` has every test and title with its
-result, and `docs/CLEAN-ROOM.md` has the sources Coconut is written from. `CONTRIBUTING.md` covers building, testing
+result, and `docs/SOURCES.md` has the sources Coconut is written from. `CONTRIBUTING.md` covers building, testing
 and the project's rules.
 
 ```

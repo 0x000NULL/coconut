@@ -1,6 +1,6 @@
 #!/bin/sh
 # Fetch the test data into a tests directory (CI; scripts/fetch-tests.ps1 is the Windows twin,
-# with the same pins). Needs curl, sha256sum, git, tar. Licences: docs/CLEAN-ROOM.md.
+# with the same pins). Needs curl, sha256sum, git, tar. Licences: docs/SOURCES.md.
 #   sh scripts/fetch-tests.sh <tests dir>
 #
 # - SingleStepTests/65x02 (MIT) 6502/v1 at scripts/sst-pin.txt: the head of each file (its first

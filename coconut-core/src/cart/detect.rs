@@ -1,7 +1,7 @@
 //! Bankswitch detection from the image's size and byte signatures.
 //!
 //! Written from the public bankswitching write-ups (Kevin Horton's "bankswitching methods" and the
-//! AtariAge hardware posts recorded in docs/CLEAN-ROOM.md): each scheme is recognised by its size
+//! AtariAge hardware posts recorded in docs/SOURCES.md): each scheme is recognised by its size
 //! and by the instructions a game must contain to reach the scheme's hotspots (a store to $3F for
 //! Tigervision, a read of $1FE0-$1FF7 for Parker Bros, and so on). Where two schemes look alike and no
 //! signature tells them apart, a sha1 override table (none needed yet) decides, each entry with a

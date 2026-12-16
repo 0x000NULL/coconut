@@ -1,6 +1,6 @@
 //! The TIA (Television Interface Adaptor), from the Stella Programmer's Guide, Andrew Towers' TIA
 //! Hardware Notes, and the hardware behaviour documented in missingno-vcs-tests' test headers
-//! (docs/CLEAN-ROOM.md).
+//! (docs/SOURCES.md).
 //!
 //! Time is counted in colour clocks: 228 a line (68 of horizontal blank, then 160 pixels), three
 //! for every CPU cycle. The CPU draws only by writing registers while the beam moves, so the TIA

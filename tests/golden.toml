@@ -6,7 +6,7 @@
 #
 # missingno-vcs-tests' screenshot tests are judged by eye against each test's header (which states
 # the expected columns), never against the suite's reference PNGs (another emulator's renders;
-# docs/CLEAN-ROOM.md). NTSC builds; PAL and SECAM in M7.
+# docs/SOURCES.md). NTSC builds; PAL and SECAM in M7.
 
 # Coconut's own hello (tests/roms/hello): bands, playfield text, the ball. The apps' golden (M6).
 [[program]]

@@ -1,5 +1,5 @@
 //! Activision's DPC ("Display Processor Chip", Pitfall II: Lost Caverns), from US Patent 4,644,495
-//! and the missingno-vcs-tests DPC headers (docs/CLEAN-ROOM.md).
+//! and the missingno-vcs-tests DPC headers (docs/SOURCES.md).
 //!
 //! The chip answers $1000-$107F (and its A11 mirror $1800-$187F: A11 is not decoded) beside an
 //! F8-banked 8K program ROM, and holds a 2K graphics ROM stored backwards. It has no R/W line:

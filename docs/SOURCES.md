@@ -1,4 +1,4 @@
-# Clean-room record
+# Sources
 
 Coconut is written from hardware documentation and test-ROM sources only. It never copies
 emulator source, and it needs no BIOS (the 2600 has none). This file records every source Coconut

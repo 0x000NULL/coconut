@@ -24,4 +24,4 @@ Test data
 The test ROMs in tests/roms/ are Coconut's own (MIT). Third-party test data (SingleStepTests/65x02,
 Klaus Dormann's 6502 functional test under GPL-3.0-or-later, and ajoneil/missingno-vcs-tests,
 built with the pinned dasm) is downloaded by scripts/fetch-tests.* at pinned versions and is never
-committed; its sources and licences are listed in docs/CLEAN-ROOM.md.
+committed; its sources and licences are listed in docs/SOURCES.md.

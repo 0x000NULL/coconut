@@ -1,7 +1,7 @@
 //! The 6507: a 6502 die (NMOS, decimal mode working) in a 28-pin package with 13 address lines
 //! and no /IRQ or /NMI pin. Cycle by cycle.
 //!
-//! Adapted from Crabapple's 2A03 core (see docs/CLEAN-ROOM.md "Inherited code"). What changed:
+//! Adapted from Crabapple's 2A03 core (see docs/SOURCES.md "Inherited code"). What changed:
 //! decimal mode is back (the 2A03 cut it; 2600 games keep scores in BCD), the interrupt pins and
 //! their sampling are gone (BRK still vectors through $FFFE), and so is the DMA hook.
 //!
