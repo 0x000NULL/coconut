@@ -30,5 +30,14 @@ The arrows are the joystick, and X or Z is fire. Enter is GAME RESET and Right S
 left / right difficulty switches, and F8 is TV TYPE. Esc pauses, and the pause panel has every console switch. F5 /
 F7 save and load a state. Gamepads work too, and you can rebind everything in Settings.
 
+## How it's built
+
+Most of this code is written by an AI coding agent. I set the rules it works under and the
+documents it can use. I write some of the code myself and review the rest. I test the builds by
+hand and decide what ships. `docs/SOURCES.md` lists what it's written from, and
+`docs/COMPAT.md` lists what was tested.
+
+## Licence
+
 MIT licensed (see `LICENSE`). The Fruit Basket and Coconut names, marks and icons are not covered by the MIT
 License. See `NOTICE`. Atari and Atari 2600 are trademarks of their owners. Coconut is not affiliated with them.

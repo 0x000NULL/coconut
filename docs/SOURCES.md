@@ -4,6 +4,10 @@ Coconut is written from hardware documentation and test-ROM sources only. It nev
 emulator source, and it needs no BIOS (the 2600 has none). This file records every source Coconut
 uses, every third-party crate and its licence, and every known exposure to emulator source.
 
+Most of the code is written by an AI coding agent. The lists below are the rules it worked
+under: what it could open and what it could not. They cover what was read while the code was
+written. What a model saw in training can't be checked the same way.
+
 ## Off-limits
 
 **Stella, Gopher2600, z26, MAME's a2600 driver, ares, 6502.ts / Stellerator, js2600**, and any other
