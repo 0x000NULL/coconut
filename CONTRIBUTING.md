@@ -1,44 +1,53 @@
 # Contributing to Coconut
 
-Coconut is a from-scratch, cycle-accurate Atari 2600 (VCS) emulator in Rust, Fruit Basket No. 22.
-The other fruits share its layout. Pear and Fig were the templates for the workspace, the test
-harness, CI, the docs, releases and the FFI, and Crabapple supplied the 6502 (copied, never
-touched). `docs/COMPAT.md` lists every test and title with its result, and `docs/SOURCES.md`
-records the sources, crates, tools and exposures.
+Coconut is a from-scratch, cycle-accurate Atari 2600 (VCS) emulator in Rust. It's Fruit Basket No.
+22. The other fruits share its layout. Pear and Fig were the templates for the workspace, the test
+harness, CI, the docs, releases and the FFI. Crabapple supplied the 6502, copied and never touched.
+`docs/COMPAT.md` lists every test and title with its result. `docs/SOURCES.md` records the sources,
+crates, tools and exposures.
 
 ## Ground rules
 
-- Coconut is written from the *Stella Programmer's Guide*, Towers' *TIA Hardware
-  Notes*, the 6502/6507/6532 datasheets, public bankswitching write-ups, AtariAge posts that
-  describe hardware (not emulator code), test-ROM sources and TomHarte's SingleStepTests data
-  only. The source of Stella, Gopher2600, z26, MAME's a2600, ares, 6502.ts/Stellerator, js2600 or
-  any other 2600 emulator is off-limits. That means no source, no diffs and no palette tables. I
-  can't accept a contribution that's derived from one of them. Every source and exposure is
-  recorded in `docs/SOURCES.md`.
-- For missingno-vcs-tests, gate on the ROMs' own RAM verdicts only. Don't use its reference PNGs
-  (they're another emulator's renders) and don't open the missingno emulator's repository.
+- Coconut is written from these sources only:
+  - the *Stella Programmer's Guide*
+  - Towers' *TIA Hardware Notes*
+  - the 6502/6507/6532 datasheets
+  - public bankswitching write-ups
+  - AtariAge posts that describe hardware (not emulator code)
+  - test-ROM sources and TomHarte's SingleStepTests data
+
+  The source of Stella, Gopher2600, z26, MAME's a2600, ares, 6502.ts/Stellerator, js2600 or any
+  other 2600 emulator is off-limits. That means no source, no diffs and no palette tables. I can't
+  accept a contribution that's derived from one of them. Every source and exposure is recorded in
+  `docs/SOURCES.md`.
+- For missingno-vcs-tests, gate on the ROMs' own RAM verdicts only. Don't use its reference PNGs,
+  because they're another emulator's renders. Don't open the missingno emulator's repository either.
 - Cartridge images only (`.a26`, or inside a `.zip`). The 2600 has no BIOS. Bankswitching is
   detected by size and signature (`cart/detect.rs`). A sha1 override is used only where the
-  heuristics can't tell, and each one gets a COMPAT note.
+  heuristics can't tell. Each one gets a COMPAT note.
 - No per-game hacks without a documented justification in `docs/COMPAT.md`.
 - A milestone is done only when its gate passes headless through `cargo test`. Don't weaken, skip
   or special-case a test.
 - Goldens are pinned only after a contact sheet of the PNGs has been reviewed. Commercial PNGs are
   never committed.
 - ROMs are never committed except Coconut's own (`tests/roms/bin`). `COCONUT_TESTS_DIR` holds the
-  downloaded test ROMs (`scripts/fetch-tests.*`); `COCONUT_ROMS` points at your own copies of the
-  exit carts in `docs/COMPAT.md` (sha1s in its `MANIFEST`). Coconut only reads them and never
-  writes next to them. Tests that need them are skipped when the variable isn't set.
+  downloaded test ROMs (`scripts/fetch-tests.*`). `COCONUT_ROMS` points at your own copies of the
+  exit carts in `docs/COMPAT.md`. Their sha1s are in its `MANIFEST`. Coconut only reads them and
+  never writes next to them. Tests that need them are skipped when the variable isn't set.
   `COCONUT_TESTS_REQUIRED=1` turns a skip into a failure (CI sets it).
 - Read `docs/branding/README.txt` before touching any UI, README, icon, window title or about
-  screen: a 16 x 16 sprite, whole-number scales only, never smoothed; Cream/Shade/Ink/Red sprite,
-  Paper/Ink/Seed chrome; Archivo ExtraBold 72% width wordmark; Silkscreen at multiples of 8 px
-  over a game; the mark only where no game is. The names and marks are not MIT-licensed (see
-  `NOTICE`).
+  screen. In short:
+  - a 16 x 16 sprite, whole-number scales only, never smoothed
+  - a Cream/Shade/Ink/Red sprite and Paper/Ink/Seed chrome
+  - an Archivo ExtraBold 72% width wordmark
+  - Silkscreen at multiples of 8 px over a game
+  - the mark only where no game is
+
+  The names and marks are not MIT-licensed (see `NOTICE`).
 - Mobile is the long-term target. iOS forbids a JIT, so the interpreter is the mobile engine. Keep
   the CPU, the TIA and the bus allocation-free and table-driven.
 - Speed is judged only under `--profile dist`, never `--release`.
-- Formatting: CI checks `cargo fmt --all -- --check`; run `cargo fmt --all` before committing.
+- Formatting: CI checks `cargo fmt --all -- --check`. Run `cargo fmt --all` before committing.
 - Commits are signed. A change that causes a regression doesn't go in.
 
 ## Layout
@@ -150,22 +159,26 @@ ffmpeg -i out.wav -c:a flac out.flac   # listening-pass FLACs (target/listen/, n
 
 On Linux and macOS, `sh scripts/fetch-tests.sh tools/tests` and `sh scripts/build-test-roms.sh`
 do what the `.ps1` scripts do. Run `.ps1` scripts with `pwsh -File`. Paths with `!` or `'`
-(Pitfall!) fail through Git Bash's path conversion: run those from PowerShell. Linux builds need
+(Pitfall!) fail through Git Bash's path conversion. Run those from PowerShell. Linux builds need
 the ALSA and udev headers (`libasound2-dev libudev-dev`).
 
 ## Shared docs
 
 The fruit-basket repository's `docs/` (ECOSYSTEM, LAUNCHER-CONTRACT, RELEASING, DEPS) cover
 re-pins, releases and launcher flags. CORE-ABI is defined in the fruit-basket-ios repository's
-`docs/CORE-ABI.md`; Fig's v1.3 mapping is in the fig repository's `docs/ffi-v1.3.md`.
+`docs/CORE-ABI.md`. Fig's v1.3 mapping is in the fig repository's `docs/ffi-v1.3.md`.
 
 ## CI
 
-`.github/workflows/ci.yml` runs on GitHub-hosted runners on every push and pull request. It
-checks `cargo fmt --all -- --check`, runs `scripts/site-data.py --self-test`, rebuilds the own
-ROMs with the pinned dasm and fails if `tests/roms/bin` differs, fetches the test data (SST heads
-and Dormann cached between runs), runs `cargo test --workspace` with `COCONUT_TESTS_REQUIRED=1`,
-builds coconut-ffi for aarch64-apple-ios(-sim) and checks it for aarch64-linux-android.
+`.github/workflows/ci.yml` runs on GitHub-hosted runners on every push and pull request. It:
+
+- checks `cargo fmt --all -- --check`
+- runs `scripts/site-data.py --self-test`
+- rebuilds the own ROMs with the pinned dasm and fails if `tests/roms/bin` differs
+- fetches the test data (SST heads and Dormann cached between runs)
+- runs `cargo test --workspace` with `COCONUT_TESTS_REQUIRED=1`
+- builds coconut-ffi for aarch64-apple-ios(-sim) and checks it for aarch64-linux-android
+
 `release.yml` runs the tests, then builds the four player packages (windows-x64, linux-x64,
-macos-x64, macos-arm64; `--profile dist`); only a `v*` tag publishes a release, with `.sha256`
+macos-x64, macos-arm64; `--profile dist`). Only a `v*` tag publishes a release. It adds `.sha256`
 files and the golden hello.a26 (with its NOTICE and LICENSE).
